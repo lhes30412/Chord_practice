@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>和弦組成音 × AUG 5大指型反射訓練</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%': { transform: 'translateX(-6px)' },
+              '40%': { transform: 'translateX(6px)' },
+              '60%': { transform: 'translateX(-4px)' },
+              '80%': { transform: 'translateX(4px)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.96)', opacity: '0.7' },
+              '50%': { transform: 'scale(1.02)', opacity: '1' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            }
+          },
+          animation: {
+            shake: 'shake 0.35s ease-in-out',
+            pop: 'pop 0.2s ease-out',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .note-btn, .press-btn {
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .note-btn:active, .press-btn:active {
+      transform: scale(0.95);
+    }
+    .chord-row-click {
+      transition: background-color 0.12s ease, transform 0.08s ease, border-color 0.15s ease;
+    }
+    .chord-row-click:active {
+      transform: scale(0.985);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-500/30">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <button id="btn-home-logo" class="flex items-center gap-2.5 text-left group focus:outline-none min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 via-yellow-400 to-blue-500 flex items-center justify-center shadow-lg shadow-amber-500/10 text-slate-950 font-black text-sm shrink-0">
+          ♫
+        </div>
+        <div class="leading-tight truncate">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-100 group-hover:text-amber-400 transition-colors truncate">
+            和弦組成音 × AUG 5大指型
+          </h1>
+          <div class="text-[10px] text-slate-400 font-medium hidden sm:block">AUG 彩虹色碼 × 白鍵骨架 × CAGED 封閉指型</div>
+        </div>
+      </button>
+
+      <!-- Global Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Spelling Mode Toggle (Relevant for Tab 1) -->
+        <button id="btn-spelling-mode" title="切換拼法判定模式" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 transition-colors flex items-center gap-1.5">
+          <span id="spelling-dot" class="w-2 h-2 rounded-full bg-teal-400"></span>
+          <span id="spelling-label">嚴格拼法</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" title="開啟或關閉音效" class="p-2 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 transition-colors">
+          <svg id="icon-sound-on" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top-Level Module Switcher + AUG Color Legend -->
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 pb-2.5 pt-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
+      <!-- 2 Main Top-Level Tabs -->
+      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800 w-full md:w-auto md:min-w-[340px]">
+        <button id="main-tab-tones" class="py-1.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow">
+          <span>🎹</span> <span>組成音反射</span>
+        </button>
+        <button id="main-tab-forms" class="py-1.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
+          <span>🎸</span> <span>5大指型 (AUG Forms)</span>
+        </button>
+      </div>
+
+      <!-- Compact AUG Color Code Key -->
+      <div class="flex items-center justify-center md:justify-end gap-2.5 text-[11px] font-semibold bg-slate-900/70 border border-slate-800/80 rounded-xl px-3 py-1.5">
+        <span class="text-slate-500 hidden lg:inline">AUG 色碼:</span>
+        <span class="flex items-center gap-1 text-red-400"><span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span>1 根音</span>
+        <span class="flex items-center gap-1 text-yellow-400"><span class="w-2.5 h-2.5 rounded-full bg-[#eab308]"></span>3 三音</span>
+        <span class="flex items-center gap-1 text-blue-400"><span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6]"></span>5 五音</span>
+        <span class="flex items-center gap-1 text-purple-400"><span class="w-2.5 h-2.5 rounded-full bg-[#a855f7]"></span>7 七音</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: 🎹 組成音反射 (CHORD TONES REFLEX TRAINER)                  -->
+    <!-- ===================================================================== -->
+    <div id="module-tones" class="flex-1 flex flex-col space-y-4">
+      <!-- Sub-Tabs for Module 1 -->
+      <div class="grid grid-cols-2 bg-slate-900/80 p-1 rounded-xl border border-slate-800 max-w-sm">
+        <button id="tab-mode-ref" class="py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow">
+          <span>📖</span> <span>練前速查表</span>
+        </button>
+        <button id="tab-mode-quiz" class="py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
+          <span>⚡</span> <span>反射測驗</span>
+        </button>
+      </div>
+
+      <!-- VIEW 1A: CHORD TONES REFERENCE CHART -->
+      <section id="view-reference" class="space-y-4">
+        <div id="ref-subtabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 id="ref-stage-title" class="text-base sm:text-lg font-extrabold text-white">階段 1：7 組白鍵骨架</h2>
+            <p id="ref-stage-desc" class="text-xs text-slate-400 mt-0.5 leading-relaxed"></p>
+          </div>
+          <button id="btn-ref-start-top" class="shrink-0 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-lg shadow-amber-500/20 flex items-center justify-center gap-1.5">
+            <span>⚡</span> <span>開始本階段反射測驗</span>
+          </button>
+        </div>
+
+        <div id="ref-content" class="space-y-3"></div>
+
+        <div class="pt-2 pb-6">
+          <button id="btn-ref-start-bottom" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-sm sm:text-base transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+            <span>⚡</span> <span>看熟了嗎？立即開始本階段反射測驗 →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 1B: CHORD TONES QUIZ STAGE MENU -->
+      <section id="view-quiz-menu" class="hidden space-y-4 pb-6">
+        <div class="bg-gradient-to-br from-slate-900 to-slate-900/60 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-base sm:text-lg font-bold text-white">選擇組成音反射測驗階段</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            目標將每題反應時間壓進 1～2 秒內。系統會自動記錄各階段最快成績（正確率需達 80% 以上）。
+          </p>
+        </div>
+        <div id="stage-list" class="grid grid-cols-1 gap-3"></div>
+      </section>
+
+      <!-- VIEW 1C: CHORD TONES PRACTICE ARENA -->
+      <section id="view-practice" class="hidden flex-1 flex flex-col justify-between gap-3.5 pb-2">
+        <div class="flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+          <button id="btn-back-menu" class="text-xs font-medium text-slate-400 hover:text-white flex items-center gap-1 px-1.5 py-1 rounded-lg hover:bg-slate-800 transition-colors">
+            <span>←</span> <span>選單</span>
+          </button>
+          <div class="flex items-center gap-2.5 sm:gap-4 text-xs sm:text-sm">
+            <div class="flex items-center gap-1 text-slate-300 font-medium">
+              <span class="text-slate-500">進度</span>
+              <span id="metric-progress" class="font-bold text-white">1 / 7</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-amber-400">🔥</span>
+              <span id="metric-streak" class="font-bold text-amber-400">0</span>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-xs bg-slate-950 px-2 py-1 rounded-md border border-slate-800">
+              <span id="metric-q-timer" class="text-teal-400 font-semibold">0.0s</span>
+              <span class="text-slate-600">|</span>
+              <span id="metric-total-timer" class="text-slate-400">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="question-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 text-center relative overflow-hidden">
+          <div id="stage-badge" class="text-[11px] font-semibold tracking-wider text-teal-400 mb-1"></div>
+          <div id="chord-symbol" class="text-4xl sm:text-5xl font-black tracking-tight text-white my-1"></div>
+          <div id="chord-subtitle" class="text-xs sm:text-sm text-slate-400 font-medium mb-4"></div>
+          <div id="answer-slots" class="flex items-center justify-center gap-2 sm:gap-3 my-2"></div>
+          <div id="feedback-box" class="mt-3.5 min-h-[48px] flex items-center justify-center px-2">
+            <div id="feedback-content" class="text-xs sm:text-sm text-slate-400 leading-snug"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-4 gap-2">
+            <button id="btn-hint" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-amber-400 flex items-center justify-center gap-1 transition-colors">
+              <span>💡</span> <span>骨架提示</span>
+            </button>
+            <button id="btn-play-chord" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-teal-400 flex items-center justify-center gap-1 transition-colors">
+              <span>🔊</span> <span>聽和弦</span>
+            </button>
+            <button id="btn-backspace" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 flex items-center justify-center gap-1 transition-colors">
+              <span>⌫</span> <span>退格</span>
+            </button>
+            <button id="btn-clear" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-400 flex items-center justify-center gap-1 transition-colors">
+              <span>✕</span> <span>清空</span>
+            </button>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-2 sm:p-3 space-y-2">
+            <div id="grid-row-sharp" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+            <div id="grid-row-natural" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+            <div id="grid-row-flat" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1D: CHORD TONES ROUND SUMMARY -->
+      <section id="view-summary" class="hidden space-y-5 pb-6">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-3">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-teal-400 border border-teal-500/30">
+            🎉 訓練完成
+          </div>
+          <h2 id="summary-stage-title" class="text-xl sm:text-2xl font-bold text-white"></h2>
+          <div class="grid grid-cols-3 gap-2.5 pt-2">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 mb-1">總花費時間</div>
+              <div id="sum-total-time" class="text-lg sm:text-xl font-black text-white font-mono"></div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 mb-1">平均每題</div>
+              <div id="sum-avg-time" class="text-lg sm:text-xl font-black text-amber-400 font-mono"></div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 mb-1">一次答對率</div>
+              <div id="sum-accuracy" class="text-lg sm:text-xl font-black text-teal-400 font-mono"></div>
+            </div>
+          </div>
+          <div id="sum-record-banner" class="hidden bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold py-2 px-3 rounded-xl">
+            🏆 恭喜刷新本階段個人最快紀錄！
+          </div>
+        </div>
+
+        <div id="missed-section" class="hidden space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-300 flex items-center gap-1.5 px-1">
+            <span>📌</span> <span>錯題與 AUG 色碼複習（點擊可試聽）</span>
+          </h3>
+          <div id="missed-list" class="space-y-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button id="btn-retry-missed" class="hidden py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors shadow-lg shadow-amber-500/20">
+            🎯 只重練錯題
+          </button>
+          <button id="btn-retry-all" class="py-3 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition-colors shadow-lg shadow-teal-500/20">
+            ↻ 再練一輪
+          </button>
+          <button id="btn-summary-ref" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors">
+            📖 回速查表複習
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: 🎸 5大指型 (AUG FORMS REFERENCE & REFLEX QUIZ)              -->
+    <!-- ===================================================================== -->
+    <div id="module-forms" class="hidden flex-1 flex flex-col space-y-4">
+      <!-- Sub-Tabs for Module 2 -->
+      <div class="grid grid-cols-2 bg-slate-900/80 p-1 rounded-xl border border-slate-800 max-w-sm">
+        <button id="tab-forms-ref" class="py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow">
+          <span>📖</span> <span>指型速查表</span>
+        </button>
+        <button id="tab-forms-quiz" class="py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200">
+          <span>⚡</span> <span>指型測驗</span>
+        </button>
+      </div>
+
+      <!-- VIEW 2A: AUG 5 FORMS INTERACTIVE MATRIX -->
+      <section id="view-forms-ref" class="space-y-4 pb-8">
+        <!-- Controls Panel: Key Transpose + Form Filter + Display Toggles -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3.5">
+          <!-- Row 1: Key / Transpose Selector -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-300">移調 / 目標和弦根音（自動換算封閉把位）</span>
+              <span id="forms-key-hint" class="text-[11px] text-amber-400 font-medium">目前：開放原形</span>
+            </div>
+            <div id="forms-key-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+
+          <!-- Row 2: Form Filter + Display Toggles -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 border-t border-slate-800/80">
+            <!-- Form Filter Pills -->
+            <div id="forms-filter-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+
+            <!-- Display Mode & AUG Color Toggles -->
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+                <button id="btn-forms-label-deg" class="px-2.5 py-1 rounded-md font-bold bg-slate-800 text-white transition-colors">度數 1-3-5-7</button>
+                <button id="btn-forms-label-note" class="px-2.5 py-1 rounded-md font-bold text-slate-400 hover:text-slate-200 transition-colors">實際音名</button>
+              </div>
+              <button id="btn-forms-color-toggle" class="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-950 hover:bg-slate-800 text-xs font-bold text-amber-400 transition-colors">
+                🎨 色碼：開
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Matrix Container -->
+        <div id="forms-matrix-container" class="space-y-4"></div>
+
+        <!-- CTA to Forms Quiz -->
+        <div class="pt-1">
+          <button id="btn-forms-goto-quiz" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-sm sm:text-base transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+            <span>⚡</span> <span>看熟指型了嗎？進入 AUG 5大指型反射測驗 →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 2B: AUG FORMS QUIZ MENU -->
+      <section id="view-forms-quiz-menu" class="hidden space-y-4 pb-8">
+        <!-- Settings Card: Blind Mode + Form Checkboxes -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">測驗設定（AUG 第 4～5 課實戰）</h2>
+              <p class="text-xs text-slate-400 mt-0.5">可先勾選 E 與 A Form 練熟，再逐步加入 D、C、G Form。</p>
+            </div>
+            <!-- Blind Mode Toggle -->
+            <button id="btn-forms-blind-toggle" class="shrink-0 px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 hover:bg-slate-800 text-xs font-bold flex items-center gap-2 transition-colors">
+              <span id="blind-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+              <span>實戰盲測（隱藏色碼與度數）</span>
+            </button>
+          </div>
+
+          <!-- Form Selection Checkboxes -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+            <span class="text-xs font-bold text-slate-400 mr-1">練習指型：</span>
+            <div id="forms-quiz-checkboxes" class="flex flex-wrap items-center gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 3 Drill Cards -->
+        <div class="grid grid-cols-1 gap-3">
+          <!-- Drill 1 -->
+          <div class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-400 text-[11px] font-bold border border-teal-500/30">練習 1</span>
+                <h3 class="text-base font-bold text-white">指型與性質速認 (Shape & Quality)</h3>
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                只看指型幾何形狀（不顯示格數），快速選出屬於哪個 Form（E/A/D/C/G）以及和弦性質（Major / Minor / 7 / m7 / Maj7）。
+              </p>
+            </div>
+            <button data-start-drill="1" class="start-drill-btn shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-md shadow-amber-500/15">
+              開始 10 題 →
+            </button>
+          </div>
+
+          <!-- Drill 2 -->
+          <div class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[11px] font-bold border border-amber-500/30">練習 2</span>
+                <h3 class="text-base font-bold text-white">看把位認和弦名 (AUG Lesson 5A 逆向推導)</h3>
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                顯示帶有把位格數（如 3fr）的封閉指型圖，訓練你像看別人現場彈琴一樣，一眼看出根音音名與完整和弦名稱。
+              </p>
+            </div>
+            <button data-start-drill="2" class="start-drill-btn shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-md shadow-amber-500/15">
+              開始 10 題 →
+            </button>
+          </div>
+
+          <!-- Drill 3 -->
+          <div class="bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-400 text-[11px] font-bold border border-purple-500/30">練習 3</span>
+                <h3 class="text-base font-bold text-white">點名找把位 (AUG Lesson 5 倒推法 Work Backwards)</h3>
+              </div>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                給你目標和弦如「Bb Maj7 (A Form)」，先從 4 個候選指型中選出正確形狀，再指定根音應該落在該弦的第幾格（0–11格）。
+              </p>
+            </div>
+            <button data-start-drill="3" class="start-drill-btn shrink-0 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-md shadow-amber-500/15">
+              開始 10 題 →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2C: AUG FORMS PRACTICE ARENA -->
+      <section id="view-forms-practice" class="hidden flex-1 flex flex-col justify-between gap-3.5 pb-4">
+        <!-- Metrics Bar -->
+        <div class="flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+          <button id="btn-forms-back-menu" class="text-xs font-medium text-slate-400 hover:text-white flex items-center gap-1 px-1.5 py-1 rounded-lg hover:bg-slate-800 transition-colors">
+            <span>←</span> <span>選單</span>
+          </button>
+          <div class="flex items-center gap-2.5 sm:gap-4 text-xs sm:text-sm">
+            <div class="flex items-center gap-1 text-slate-300 font-medium">
+              <span class="text-slate-500">進度</span>
+              <span id="fq-progress" class="font-bold text-white">1 / 10</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-amber-400">🔥</span>
+              <span id="fq-streak" class="font-bold text-amber-400">0</span>
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-xs bg-slate-950 px-2 py-1 rounded-md border border-slate-800">
+              <span id="fq-q-timer" class="text-teal-400 font-semibold">0.0s</span>
+              <span class="text-slate-600">|</span>
+              <span id="fq-total-timer" class="text-slate-400">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="fq-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="fq-drill-badge" class="text-[11px] font-bold tracking-wider text-teal-400">練習 1</span>
+            <button id="fq-play-btn" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-teal-400 transition-colors">
+              🔊 聽刷弦
+            </button>
+          </div>
+
+          <!-- Dynamic Prompt Area (Diagram for Drill 1 & 2, Text Target for Drill 3) -->
+          <div id="fq-prompt-area" class="flex flex-col items-center justify-center"></div>
+
+          <!-- Feedback Area -->
+          <div id="fq-feedback" class="min-h-[42px] flex items-center justify-center text-center text-xs sm:text-sm font-medium text-slate-400 px-2"></div>
+        </div>
+
+        <!-- Dynamic Answer Controls Area -->
+        <div id="fq-controls-area" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 2D: AUG FORMS SUMMARY -->
+      <section id="view-forms-summary" class="hidden space-y-5 pb-8">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-3">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-teal-500/15 text-teal-400 border border-teal-500/30">
+            🎸 指型訓練完成
+          </div>
+          <h2 id="fq-sum-title" class="text-xl sm:text-2xl font-bold text-white"></h2>
+          <div class="grid grid-cols-3 gap-2.5 pt-2">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 mb-1">總花費時間</div>
+              <div id="fq-sum-total" class="text-lg sm:text-xl font-black text-white font-mono"></div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 mb-1">平均每題</div>
+              <div id="fq-sum-avg" class="text-lg sm:text-xl font-black text-amber-400 font-mono"></div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <div class="text-[11px] text-slate-400 mb-1">一次答對率</div>
+              <div id="fq-sum-acc" class="text-lg sm:text-xl font-black text-teal-400 font-mono"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="fq-missed-section" class="hidden space-y-2.5">
+          <h3 class="text-sm font-bold text-slate-300 flex items-center gap-1.5 px-1">
+            <span>📌</span> <span>錯題指型複習（點擊可試聽刷弦）</span>
+          </h3>
+          <div id="fq-missed-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button id="btn-fq-retry-missed" class="hidden py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors">
+            🎯 只重練錯題
+          </button>
+          <button id="btn-fq-retry-all" class="py-3 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition-colors">
+            ↻ 再練一輪
+          </button>
+          <button id="btn-fq-to-ref" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-colors">
+            📖 回指型速查表
+          </button>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. SHARED MUSIC THEORY DATA & AUG COLOR SYSTEM
+    // =========================================================================
+
+    const PITCH_CLASS = {
+      'C': 0, 'B#': 0,
+      'C#': 1, 'Db': 1,
+      'D': 2,
+      'D#': 3, 'Eb': 3,
+      'E': 4, 'Fb': 4,
+      'F': 5, 'E#': 5,
+      'F#': 6, 'Gb': 6,
+      'G': 7,
+      'G#': 8, 'Ab': 8,
+      'A': 9,
+      'A#': 10, 'Bb': 10,
+      'B': 11, 'Cb': 11
+    };
+
+    const PC_TO_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const PC_TO_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const FLAT_KEYS = new Set(['F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb']);
+    const COF_KEYS = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F'];
+    const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+
+    // Standard Guitar Tuning MIDI (Strings 6 to 1: E2, A2, D3, G3, B3, E4)
+    const OPEN_STRINGS_MIDI = [40, 45, 50, 55, 59, 64];
+    const OPEN_STRINGS_NAME = ['E', 'A', 'D', 'G', 'B', 'e'];
+
+    // AUG Color Code System (1=Red, 3=Yellow w/ dark text, 5=Blue, 7=Violet)
+    const AUG_DEGREE_STYLE = {
+      root: {
+        pill: 'bg-red-500/20 text-red-300 border-red-500/50',
+        slotBorder: 'border-red-500/70',
+        slotActive: 'border-red-400 ring-2 ring-red-500/25',
+        label: 'text-red-400',
+        fill: '#ef4444',
+        text: '#ffffff'
+      },
+      third: {
+        pill: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/50',
+        slotBorder: 'border-yellow-500/70',
+        slotActive: 'border-yellow-400 ring-2 ring-yellow-500/25',
+        label: 'text-yellow-400',
+        fill: '#eab308',
+        text: '#111827'
+      },
+      fifth: {
+        pill: 'bg-blue-500/20 text-blue-300 border-blue-500/50',
+        slotBorder: 'border-blue-500/70',
+        slotActive: 'border-blue-400 ring-2 ring-blue-500/25',
+        label: 'text-blue-400',
+        fill: '#3b82f6',
+        text: '#ffffff'
+      },
+      seventh: {
+        pill: 'bg-purple-500/20 text-purple-300 border-purple-500/50',
+        slotBorder: 'border-purple-500/70',
+        slotActive: 'border-purple-400 ring-2 ring-purple-500/25',
+        label: 'text-purple-400',
+        fill: '#a855f7',
+        text: '#ffffff'
+      }
+    };
+
+    const DEGREE_KEYS = ['root', 'third', 'fifth', 'seventh'];
+
+    function degreeToCategory(deg) {
+      if (deg === '1' || deg === 'R') return 'root';
+      if (deg === '3' || deg === 'b3') return 'third';
+      if (deg === '5' || deg === 'b5' || deg === '#5') return 'fifth';
+      if (deg === '7' || deg === 'b7') return 'seventh';
+      return 'root';
+    }
+
+    function renderNotePill(note, degreeKey, extraClass = '') {
+      const st = AUG_DEGREE_STYLE[degreeKey] || AUG_DEGREE_STYLE.root;
+      return `<span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded-lg border font-bold text-xs sm:text-sm ${st.pill} ${extraClass}">${note}</span>`;
+    }
+
+    function renderChordPills(notes) {
+      return notes.map((n, i) => renderNotePill(n, DEGREE_KEYS[i])).join('<span class="text-slate-600 mx-0.5 text-xs">-</span>');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO API SYNTHESIZER (CHORD TONES + GUITAR STRUM)
+    // =========================================================================
+
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playNoteFreq(freq, startTime, duration = 0.9, volume = 0.13) {
+      const ctx = getAudioContext();
+      if (!ctx || !soundEnabled) return;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, startTime);
+
+      osc2.type = 'sawtooth';
+      osc2.frequency.setValueAtTime(freq, startTime);
+
+      const osc2Gain = ctx.createGain();
+      osc2Gain.gain.setValueAtTime(0.16, startTime);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2400, startTime);
+      filter.frequency.exponentialRampToValueAtTime(480, startTime + duration);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(volume, startTime + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+      osc1.connect(filter);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(startTime);
+      osc2.start(startTime);
+      osc1.stop(startTime + duration + 0.05);
+      osc2.stop(startTime + duration + 0.05);
+    }
+
+    function playChordNotes(notes, arpeggiate = true) {
+      if (!soundEnabled || !notes || notes.length === 0) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime + 0.02;
+      let prevMidi = null;
+
+      notes.forEach((note, idx) => {
+        const pc = PITCH_CLASS[note];
+        if (pc === undefined) return;
+        let midi = 60 + pc;
+        if (prevMidi !== null) {
+          while (midi <= prevMidi) midi += 12;
+        } else if (pc >= 9) {
+          midi -= 12;
+        }
+        prevMidi = midi;
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        playNoteFreq(freq, now + (arpeggiate ? idx * 0.06 : 0), 1.0, 0.12);
+      });
+    }
+
+    function playSingleTapSound(note) {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const pc = PITCH_CLASS[note];
+      if (pc === undefined) return;
+      const freq = 440 * Math.pow(2, (60 + pc - 69) / 12);
+      playNoteFreq(freq, ctx.currentTime, 0.25, 0.08);
+    }
+
+    // Strum exact guitar voicing (frets array length 6, null = muted)
+    function strumGuitarVoicing(frets) {
+      if (!soundEnabled || !frets) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + 0.02;
+      let strumIdx = 0;
+      frets.forEach((fret, strIdx) => {
+        if (fret === null || fret === undefined) return;
+        const midi = OPEN_STRINGS_MIDI[strIdx] + fret;
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        playNoteFreq(freq, now + strumIdx * 0.038, 1.35, 0.11);
+        strumIdx++;
+      });
+    }
+
+    // =========================================================================
+    // 3. MODULE 1 DATA (CHORD TONES REFLEX TRAINER)
+    // =========================================================================
+
+    const STAGE_1_CHORDS = [
+      { symbol: 'C', name: 'C 大三和弦', quality: '大三', formula: '1 - 3 - 5', notes: ['C', 'E', 'G'], tip: '白鍵骨架直接就是大三：C - E - G' },
+      { symbol: 'F', name: 'F 大三和弦', quality: '大三', formula: '1 - 3 - 5', notes: ['F', 'A', 'C'], tip: '白鍵骨架直接就是大三：F - A - C' },
+      { symbol: 'G', name: 'G 大三和弦', quality: '大三', formula: '1 - 3 - 5', notes: ['G', 'B', 'D'], tip: '白鍵骨架直接就是大三：G - B - D' },
+      { symbol: 'Dm', name: 'D 小三和弦', quality: '小三', formula: '1 - b3 - 5', notes: ['D', 'F', 'A'], tip: '白鍵骨架直接就是小三：D - F - A' },
+      { symbol: 'Em', name: 'E 小三和弦', quality: '小三', formula: '1 - b3 - 5', notes: ['E', 'G', 'B'], tip: '白鍵骨架直接就是小三：E - G - B' },
+      { symbol: 'Am', name: 'A 小三和弦', quality: '小三', formula: '1 - b3 - 5', notes: ['A', 'C', 'E'], tip: '白鍵骨架直接就是小三：A - C - E' },
+      { symbol: 'Bdim', name: 'B 減三和弦', quality: '減三', formula: '1 - b3 - b5', notes: ['B', 'D', 'F'], tip: '白鍵骨架直接就是減三：B - D - F' }
+    ];
+
+    const STAGE_2_CHORDS = [
+      { symbol: 'C', name: 'C 大三和弦', formula: '1 - 3 - 5', notes: ['C', 'E', 'G'], tip: '白鍵骨架直接就是大三' },
+      { symbol: 'G', name: 'G 大三和弦', formula: '1 - 3 - 5', notes: ['G', 'B', 'D'], tip: '白鍵骨架直接就是大三' },
+      { symbol: 'D', name: 'D 大三和弦', formula: '1 - 3 - 5', notes: ['D', 'F#', 'A'], tip: '骨架 D-F-A 是小三 → 三音 F 升半音' },
+      { symbol: 'A', name: 'A 大三和弦', formula: '1 - 3 - 5', notes: ['A', 'C#', 'E'], tip: '骨架 A-C-E 是小三 → 三音 C 升半音' },
+      { symbol: 'E', name: 'E 大三和弦', formula: '1 - 3 - 5', notes: ['E', 'G#', 'B'], tip: '骨架 E-G-B 是小三 → 三音 G 升半音' },
+      { symbol: 'B', name: 'B 大三和弦', formula: '1 - 3 - 5', notes: ['B', 'D#', 'F#'], tip: '骨架 B-D-F 是減三 → 三音與五音都升半音' },
+      { symbol: 'F#', name: 'F# 大三和弦', formula: '1 - 3 - 5', notes: ['F#', 'A#', 'C#'], tip: 'F 大三 (F-A-C) 整體升半音' },
+      { symbol: 'Db', name: 'Db 大三和弦', formula: '1 - 3 - 5', notes: ['Db', 'F', 'Ab'], tip: 'D 大三 (D-F#-A) 整體降半音' },
+      { symbol: 'Ab', name: 'Ab 大三和弦', formula: '1 - 3 - 5', notes: ['Ab', 'C', 'Eb'], tip: 'A 大三 (A-C#-E) 整體降半音' },
+      { symbol: 'Eb', name: 'Eb 大三和弦', formula: '1 - 3 - 5', notes: ['Eb', 'G', 'Bb'], tip: 'E 大三 (E-G#-B) 整體降半音' },
+      { symbol: 'Bb', name: 'Bb 大三和弦', formula: '1 - 3 - 5', notes: ['Bb', 'D', 'F'], tip: 'B-D-F 根音降半音（或 B 大三整體降半音）' },
+      { symbol: 'F', name: 'F 大三和弦', formula: '1 - 3 - 5', notes: ['F', 'A', 'C'], tip: '白鍵骨架直接就是大三' }
+    ];
+
+    const STAGE_3_CHORDS = [
+      { symbol: 'Am', name: 'A 小三和弦', formula: '1 - b3 - 5', notes: ['A', 'C', 'E'], tip: '白鍵骨架直接就是小三' },
+      { symbol: 'Em', name: 'E 小三和弦', formula: '1 - b3 - 5', notes: ['E', 'G', 'B'], tip: '白鍵骨架直接就是小三' },
+      { symbol: 'Bm', name: 'B 小三和弦', formula: '1 - b3 - 5', notes: ['B', 'D', 'F#'], tip: '骨架 B-D-F 是減三 → 五音 F 升半音' },
+      { symbol: 'F#m', name: 'F# 小三和弦', formula: '1 - b3 - 5', notes: ['F#', 'A', 'C#'], tip: 'F# 大三降三音（或 F-A-C 根五升半音）' },
+      { symbol: 'C#m', name: 'C# 小三和弦', formula: '1 - b3 - 5', notes: ['C#', 'E', 'G#'], tip: 'C-E-G 根音與五音升半音' },
+      { symbol: 'G#m', name: 'G# 小三和弦', formula: '1 - b3 - 5', notes: ['G#', 'B', 'D#'], tip: 'G-B-D 根音與五音升半音' },
+      { symbol: 'Ebm', name: 'Eb 小三和弦', formula: '1 - b3 - 5', notes: ['Eb', 'Gb', 'Bb'], tip: 'E 小三 (E-G-B) 整體降半音' },
+      { symbol: 'Bbm', name: 'Bb 小三和弦', formula: '1 - b3 - 5', notes: ['Bb', 'Db', 'F'], tip: 'B 小三 (B-D-F#) 整體降半音' },
+      { symbol: 'Fm', name: 'F 小三和弦', formula: '1 - b3 - 5', notes: ['F', 'Ab', 'C'], tip: '骨架 F-A-C 是大三 → 三音 A 降半音' },
+      { symbol: 'Cm', name: 'C 小三和弦', formula: '1 - b3 - 5', notes: ['C', 'Eb', 'G'], tip: '骨架 C-E-G 是大三 → 三音 E 降半音' },
+      { symbol: 'Gm', name: 'G 小三和弦', formula: '1 - b3 - 5', notes: ['G', 'Bb', 'D'], tip: '骨架 G-B-D 是大三 → 三音 B 降半音' },
+      { symbol: 'Dm', name: 'D 小三和弦', formula: '1 - b3 - 5', notes: ['D', 'F', 'A'], tip: '白鍵骨架直接就是小三' }
+    ];
+
+    const TWELVE_KEYS_DATA = [
+      { key: 'C',  maj3: 'E',  min3: 'Eb', p5: 'G',  maj7: 'B',  min7: 'Bb', m7Name: 'Cm7',  m7Notes: ['C', 'Eb', 'G', 'Bb'] },
+      { key: 'G',  maj3: 'B',  min3: 'Bb', p5: 'D',  maj7: 'F#', min7: 'F',  m7Name: 'Gm7',  m7Notes: ['G', 'Bb', 'D', 'F'] },
+      { key: 'D',  maj3: 'F#', min3: 'F',  p5: 'A',  maj7: 'C#', min7: 'C',  m7Name: 'Dm7',  m7Notes: ['D', 'F', 'A', 'C'] },
+      { key: 'A',  maj3: 'C#', min3: 'C',  p5: 'E',  maj7: 'G#', min7: 'G',  m7Name: 'Am7',  m7Notes: ['A', 'C', 'E', 'G'] },
+      { key: 'E',  maj3: 'G#', min3: 'G',  p5: 'B',  maj7: 'D#', min7: 'D',  m7Name: 'Em7',  m7Notes: ['E', 'G', 'B', 'D'] },
+      { key: 'B',  maj3: 'D#', min3: 'D',  p5: 'F#', maj7: 'A#', min7: 'A',  m7Name: 'Bm7',  m7Notes: ['B', 'D', 'F#', 'A'] },
+      { key: 'F#', maj3: 'A#', min3: 'A',  p5: 'C#', maj7: 'E#', min7: 'E',  m7Name: 'F#m7', m7Notes: ['F#', 'A', 'C#', 'E'] },
+      { key: 'Db', maj3: 'F',  min3: 'E',  p5: 'Ab', maj7: 'C',  min7: 'B',  m7Name: 'C#m7', m7Notes: ['C#', 'E', 'G#', 'B'] },
+      { key: 'Ab', maj3: 'C',  min3: 'B',  p5: 'Eb', maj7: 'G',  min7: 'Gb', m7Name: 'G#m7', m7Notes: ['G#', 'B', 'D#', 'F#'] },
+      { key: 'Eb', maj3: 'G',  min3: 'Gb', p5: 'Bb', maj7: 'D',  min7: 'Db', m7Name: 'Ebm7', m7Notes: ['Eb', 'Gb', 'Bb', 'Db'] },
+      { key: 'Bb', maj3: 'D',  min3: 'Db', p5: 'F',  maj7: 'A',  min7: 'Ab', m7Name: 'Bbm7', m7Notes: ['Bb', 'Db', 'F', 'Ab'] },
+      { key: 'F',  maj3: 'A',  min3: 'Ab', p5: 'C',  maj7: 'E',  min7: 'Eb', m7Name: 'Fm7',  m7Notes: ['F', 'Ab', 'C', 'Eb'] }
+    ];
+
+    const STAGE_4_POOL = [
+      { symbol: 'Cmaj7', name: 'C 大七和弦', formula: '1 - 3 - 5 - 7', notes: ['C', 'E', 'G', 'B'], tip: 'C-E-G + 根音 C 往下半音 (B)' },
+      { symbol: 'Fmaj7', name: 'F 大七和弦', formula: '1 - 3 - 5 - 7', notes: ['F', 'A', 'C', 'E'], tip: 'F-A-C + 根音 F 往下半音 (E)' },
+      { symbol: 'Gmaj7', name: 'G 大七和弦', formula: '1 - 3 - 5 - 7', notes: ['G', 'B', 'D', 'F#'], tip: 'G-B-D + 根音 G 往下半音 (F#)' },
+      { symbol: 'Dmaj7', name: 'D 大七和弦', formula: '1 - 3 - 5 - 7', notes: ['D', 'F#', 'A', 'C#'], tip: 'D-F#-A + 根音 D 往下半音 (C#)' },
+      { symbol: 'Amaj7', name: 'A 大七和弦', formula: '1 - 3 - 5 - 7', notes: ['A', 'C#', 'E', 'G#'], tip: 'A-C#-E + 根音 A 往下半音 (G#)' },
+      { symbol: 'Bbmaj7', name: 'Bb 大七和弦', formula: '1 - 3 - 5 - 7', notes: ['Bb', 'D', 'F', 'A'], tip: 'Bb-D-F + 根音 Bb 往下半音 (A)' },
+      { symbol: 'Ebmaj7', name: 'Eb 大七和弦', formula: '1 - 3 - 5 - 7', notes: ['Eb', 'G', 'Bb', 'D'], tip: 'Eb-G-Bb + 根音 Eb 往下半音 (D)' },
+      { symbol: 'G7', name: 'G 屬七和弦', formula: '1 - 3 - 5 - b7', notes: ['G', 'B', 'D', 'F'], tip: 'G-B-D + 根音 G 往下全音 (F)' },
+      { symbol: 'C7', name: 'C 屬七和弦', formula: '1 - 3 - 5 - b7', notes: ['C', 'E', 'G', 'Bb'], tip: 'C-E-G + 根音 C 往下全音 (Bb)' },
+      { symbol: 'D7', name: 'D 屬七和弦', formula: '1 - 3 - 5 - b7', notes: ['D', 'F#', 'A', 'C'], tip: 'D-F#-A + 根音 D 往下全音 (C)' },
+      { symbol: 'A7', name: 'A 屬七和弦', formula: '1 - 3 - 5 - b7', notes: ['A', 'C#', 'E', 'G'], tip: 'A-C#-E + 根音 A 往下全音 (G)' },
+      { symbol: 'E7', name: 'E 屬七和弦', formula: '1 - 3 - 5 - b7', notes: ['E', 'G#', 'B', 'D'], tip: 'E-G#-B + 根音 E 往下全音 (D)' },
+      { symbol: 'B7', name: 'B 屬七和弦', formula: '1 - 3 - 5 - b7', notes: ['B', 'D#', 'F#', 'A'], tip: 'B-D#-F# + 根音 B 往下全音 (A)' },
+      { symbol: 'F7', name: 'F 屬七和弦', formula: '1 - 3 - 5 - b7', notes: ['F', 'A', 'C', 'Eb'], tip: 'F-A-C + 根音 F 往下全音 (Eb)' },
+      { symbol: 'Dm7', name: 'D 小七和弦', formula: '1 - b3 - 5 - b7', notes: ['D', 'F', 'A', 'C'], tip: '白鍵骨架 D-F-A + 根音 D 往下全音 (C)' },
+      { symbol: 'Em7', name: 'E 小七和弦', formula: '1 - b3 - 5 - b7', notes: ['E', 'G', 'B', 'D'], tip: '白鍵骨架 E-G-B + 根音 E 往下全音 (D)' },
+      { symbol: 'Am7', name: 'A 小七和弦', formula: '1 - b3 - 5 - b7', notes: ['A', 'C', 'E', 'G'], tip: '白鍵骨架 A-C-E + 根音 A 往下全音 (G)' },
+      { symbol: 'Gm7', name: 'G 小七和弦', formula: '1 - b3 - 5 - b7', notes: ['G', 'Bb', 'D', 'F'], tip: 'G-Bb-D + 根音 G 往下全音 (F)' },
+      { symbol: 'Cm7', name: 'C 小七和弦', formula: '1 - b3 - 5 - b7', notes: ['C', 'Eb', 'G', 'Bb'], tip: 'C-Eb-G + 根音 C 往下全音 (Bb)' },
+      { symbol: 'Bm7', name: 'B 小七和弦', formula: '1 - b3 - 5 - b7', notes: ['B', 'D', 'F#', 'A'], tip: 'B-D-F# + 根音 B 往下全音 (A)' },
+      { symbol: 'F#m7', name: 'F# 小七和弦', formula: '1 - b3 - 5 - b7', notes: ['F#', 'A', 'C#', 'E'], tip: 'F#-A-C# + 根音 F# 往下全音 (E)' }
+    ];
+
+    const STAGES = [
+      { id: 1, shortTitle: '1. 白鍵骨架', title: '階段 1：7 組白鍵骨架', desc: '先背熟 C、F、G（大三）、Dm、Em、Am（小三）與 Bdim（減三）。點擊任一和弦即可試聽。', countText: '7 題', hasOrderToggle: false },
+      { id: 2, shortTitle: '2. 12 大三', title: '階段 2：12 大三和弦 (1-3-5)', desc: '依五度圈順序排列。善用「白鍵骨架升三音」或「整體平移」記憶。', countText: '12 題', hasOrderToggle: true },
+      { id: 3, shortTitle: '3. 12 小三', title: '階段 3：12 小三和弦 (1-b3-5)', desc: '依五度圈順序排列。觀察小三和弦如何從大三和弦降三音（黃色音降半音）。', countText: '12 題', hasOrderToggle: true },
+      { id: 4, shortTitle: '4. 基礎七和弦', title: '階段 4：基礎七和弦 (Maj7 / 7 / m7)', desc: '加入紫色七音！Maj7 找根音往下半音，Dom7 與 m7 找根音往下全音。', countText: '12 題', hasOrderToggle: false },
+      { id: 5, shortTitle: '5. 三/七音狙擊', title: '階段 5：三音／七音狙擊對照 (Guide Tones)', desc: '即興與伴奏的關鍵色彩音！對照 12 調的大三/小三（黃）與大七/小七（紫）。', countText: '12 題', hasOrderToggle: false }
+    ];
+
+    // =========================================================================
+    // 4. MODULE 2 DATA (AUG 5 BASIC FINGER FORMS — CAGED)
+    // =========================================================================
+
+    const AUG_QUALITIES = [
+      { id: 'maj',  label: 'Major',  zh: '大三', suffix: '' },
+      { id: 'min',  label: 'Minor',  zh: '小三', suffix: 'm' },
+      { id: 'dom7', label: 'Dom 7',  zh: '屬七', suffix: '7' },
+      { id: 'min7', label: 'Min 7',  zh: '小七', suffix: 'm7' },
+      { id: 'maj7', label: 'Maj 7',  zh: '大七', suffix: 'maj7' }
+    ];
+
+    const AUG_FORMS = {
+      E: {
+        id: 'E',
+        name: 'E Form',
+        rootStringIdx: 0, // String 6 (Low E)
+        rootStringLabel: '第 6 弦 (E 弦)',
+        baseRootNote: 'E',
+        baseRootPc: 4,
+        baseRootOffset: 0,
+        chords: {
+          maj:  { offsets: [0, 2, 2, 1, 0, 0],       degrees: ['1','5','1','3','5','1'] },
+          min:  { offsets: [0, 2, 2, 0, 0, 0],       degrees: ['1','5','1','b3','5','1'] },
+          dom7: { offsets: [0, 2, 0, 1, 0, 0],       degrees: ['1','5','b7','3','5','1'] },
+          min7: { offsets: [0, 2, 0, 0, 0, 0],       degrees: ['1','5','b7','b3','5','1'] },
+          maj7: { offsets: [0, null, 1, 1, 0, null], degrees: ['1',null,'7','3','5',null] }
+        }
+      },
+      A: {
+        id: 'A',
+        name: 'A Form',
+        rootStringIdx: 1, // String 5 (A)
+        rootStringLabel: '第 5 弦 (A 弦)',
+        baseRootNote: 'A',
+        baseRootPc: 9,
+        baseRootOffset: 0,
+        chords: {
+          maj:  { offsets: [null, 0, 2, 2, 2, 0], degrees: [null,'1','5','1','3','5'] },
+          min:  { offsets: [null, 0, 2, 2, 1, 0], degrees: [null,'1','5','1','b3','5'] },
+          dom7: { offsets: [null, 0, 2, 0, 2, 0], degrees: [null,'1','5','b7','3','5'] },
+          min7: { offsets: [null, 0, 2, 0, 1, 0], degrees: [null,'1','5','b7','b3','5'] },
+          maj7: { offsets: [null, 0, 2, 1, 2, 0], degrees: [null,'1','5','7','3','5'] }
+        }
+      },
+      D: {
+        id: 'D',
+        name: 'D Form',
+        rootStringIdx: 2, // String 4 (D)
+        rootStringLabel: '第 4 弦 (D 弦)',
+        baseRootNote: 'D',
+        baseRootPc: 2,
+        baseRootOffset: 0,
+        chords: {
+          maj:  { offsets: [null, null, 0, 2, 3, 2], degrees: [null,null,'1','5','1','3'] },
+          min:  { offsets: [null, null, 0, 2, 3, 1], degrees: [null,null,'1','5','1','b3'] },
+          dom7: { offsets: [null, null, 0, 2, 1, 2], degrees: [null,null,'1','5','b7','3'] },
+          min7: { offsets: [null, null, 0, 2, 1, 1], degrees: [null,null,'1','5','b7','b3'] },
+          maj7: { offsets: [null, null, 0, 2, 2, 2], degrees: [null,null,'1','5','7','3'] }
+        }
+      },
+      C: {
+        id: 'C',
+        name: 'C Form',
+        rootStringIdx: 1, // String 5 (A)
+        rootStringLabel: '第 5 弦 (A 弦)',
+        baseRootNote: 'C',
+        baseRootPc: 0,
+        baseRootOffset: 3,
+        chords: {
+          maj:  { offsets: [null, 3, 2, 0, 1, 0],    degrees: [null,'1','3','5','1','3'] },
+          min:  { offsets: [null, 3, 1, 0, 1, null], degrees: [null,'1','b3','5','1',null] },
+          dom7: { offsets: [null, 3, 2, 3, 1, null], degrees: [null,'1','3','b7','1',null] },
+          min7: { offsets: [null, 3, 1, 3, 1, null], degrees: [null,'1','b3','b7','1',null] },
+          maj7: { offsets: [null, 3, 2, 0, 0, 0],    degrees: [null,'1','3','5','7','3'] }
+        }
+      },
+      G: {
+        id: 'G',
+        name: 'G Form',
+        rootStringIdx: 0, // String 6 (Low E)
+        rootStringLabel: '第 6 弦 (E 弦)',
+        baseRootNote: 'G',
+        baseRootPc: 7,
+        baseRootOffset: 3,
+        chords: {
+          maj:  { offsets: [3, 2, 0, 0, 0, 3],       degrees: ['1','3','5','1','3','1'] },
+          min:  { offsets: [3, 1, 0, 0, null, null], degrees: ['1','b3','5','1',null,null] },
+          dom7: { offsets: [3, 2, 0, 0, 0, 1],       degrees: ['1','3','5','1','3','b7'] },
+          min7: { offsets: [3, null, 3, 3, 3, null], degrees: ['1',null,'b7','b3','5',null] },
+          maj7: { offsets: [3, 2, 0, 0, 0, 2],       degrees: ['1','3','5','1','3','7'] }
+        }
+      }
+    };
+
+    const FORM_ORDER = ['E', 'A', 'D', 'C', 'G'];
+
+    // Calculate transposed frets & metadata for any Form + Quality + Target Key ('OPEN' or key name)
+    function computeTransposedVoicing(formId, qualityId, targetKey) {
+      const form = AUG_FORMS[formId];
+      const chord = form.chords[qualityId];
+      const isOpenMode = targetKey === 'OPEN';
+      const rootName = isOpenMode ? form.baseRootNote : targetKey;
+      const shift = isOpenMode ? 0 : (PITCH_CLASS[targetKey] - form.baseRootPc + 12) % 12;
+
+      const frets = chord.offsets.map(o => (o === null ? null : o + shift));
+      const activeFrets = frets.filter(f => f !== null);
+      const minFret = Math.min(...activeFrets);
+      const startFret = (shift === 0 || minFret === 0) ? 0 : minFret;
+      const rootFret = frets[form.rootStringIdx];
+
+      const useFlats = FLAT_KEYS.has(rootName);
+      const noteNames = frets.map(f => {
+        if (f === null) return null;
+        const pc = (OPEN_STRINGS_MIDI[frets.indexOf(f)] + f) % 12;
+        return null; // computed properly per string below
+      });
+      const actualNoteNames = frets.map((f, sIdx) => {
+        if (f === null) return null;
+        const pc = (OPEN_STRINGS_MIDI[sIdx] + f) % 12;
+        return useFlats ? PC_TO_FLAT[pc] : PC_TO_SHARP[pc];
+      });
+
+      const qObj = AUG_QUALITIES.find(q => q.id === qualityId);
+      const chordTitle = `${rootName}${qObj.suffix}`;
+
+      return {
+        formId,
+        qualityId,
+        rootName,
+        chordTitle,
+        shift,
+        frets,
+        degrees: chord.degrees,
+        noteNames: actualNoteNames,
+        startFret,
+        rootFret,
+        rootStringIdx: form.rootStringIdx
+      };
+    }
+
+    // =========================================================================
+    // 5. CRISP INLINE SVG GUITAR CHORD DIAGRAM RENDERER
+    // =========================================================================
+
+    function renderChordSVG(voicing, options = {}) {
+      const {
+        labelMode = 'degree', // 'degree' | 'note' | 'none'
+        colorMode = true,     // true = AUG colors, false = neutral
+        showFretNumber = true,
+        compact = false
+      } = options;
+
+      const width = compact ? 132 : 156;
+      const height = compact ? 156 : 180;
+      const leftPad = compact ? 28 : 34;
+      const rightPad = 14;
+      const topPad = compact ? 28 : 32;
+      const bottomPad = 14;
+      const numFrets = 5;
+
+      const gridW = width - leftPad - rightPad;
+      const gridH = height - topPad - bottomPad;
+      const strGap = gridW / 5;
+      const fretGap = gridH / numFrets;
+
+      const { frets, degrees, noteNames, startFret, shift } = voicing;
+      let svg = `<svg viewBox="0 0 ${width} ${height}" class="w-full h-auto max-w-[${width}px] mx-auto select-none" xmlns="http://www.w3.org/2000/svg">`;
+
+      // Fretboard background
+      svg += `<rect x="${leftPad}" y="${topPad}" width="${gridW}" height="${gridH}" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1"/>`;
+
+      // Horizontal Fret Lines
+      for (let f = 0; f <= numFrets; f++) {
+        const y = topPad + f * fretGap;
+        if (f === 0 && startFret === 0) {
+          // Thick Nut
+          svg += `<line x1="${leftPad - 1}" y1="${y}" x2="${leftPad + gridW + 1}" y2="${y}" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>`;
+        } else {
+          svg += `<line x1="${leftPad}" y1="${y}" x2="${leftPad + gridW}" y2="${y}" stroke="#334155" stroke-width="1.2"/>`;
+        }
+      }
+
+      // Vertical String Lines (Low E thicker -> High e thinner)
+      for (let s = 0; s < 6; s++) {
+        const x = leftPad + s * strGap;
+        const sw = 1.9 - s * 0.2;
+        svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${topPad + gridH}" stroke="#64748b" stroke-width="${sw.toFixed(2)}"/>`;
+      }
+
+      // Starting Fret Indicator (e.g., 3fr)
+      if (showFretNumber && startFret > 0) {
+        const yText = topPad + fretGap * 0.5 + 4;
+        svg += `<text x="${leftPad - 7}" y="${yText}" text-anchor="end" fill="#fbbf24" font-size="${compact ? 11 : 12}" font-weight="800" font-family="Inter, sans-serif">${startFret}fr</text>`;
+      }
+
+      // Subtle Barre Line if movable & >= 2 strings on startFret
+      if (shift > 0 && startFret > 0) {
+        const barreStrings = [];
+        frets.forEach((f, s) => { if (f === startFret) barreStrings.push(s); });
+        if (barreStrings.length >= 2) {
+          const x1 = leftPad + barreStrings[0] * strGap;
+          const x2 = leftPad + barreStrings[barreStrings.length - 1] * strGap;
+          const y = topPad + fretGap * 0.5;
+          svg += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#94a3b8" stroke-opacity="0.38" stroke-width="${compact ? 12 : 14}" stroke-linecap="round"/>`;
+        }
+      }
+
+      // Render X, O, and Finger Dots
+      const dotR = compact ? 8.5 : 9.5;
+      for (let s = 0; s < 6; s++) {
+        const x = leftPad + s * strGap;
+        const f = frets[s];
+        const deg = degrees[s];
+        const nName = noteNames[s];
+
+        if (f === null) {
+          // Muted string X
+          const y = topPad - 10;
+          svg += `<text x="${x}" y="${y}" text-anchor="middle" fill="#64748b" font-size="11" font-weight="800" font-family="Inter, sans-serif">×</text>`;
+          continue;
+        }
+
+        const cat = degreeToCategory(deg);
+        const st = AUG_DEGREE_STYLE[cat];
+        const fill = colorMode ? st.fill : '#cbd5e1';
+        const textFill = colorMode ? st.text : '#0f172a';
+        const displayLabel = labelMode === 'none' ? '' : (labelMode === 'note' ? nName : (deg === '1' ? 'R' : deg));
+
+        if (f === 0) {
+          // Open string circle above nut
+          const y = topPad - 13;
+          svg += `<circle cx="${x}" cy="${y}" r="${compact ? 7 : 7.5}" fill="${colorMode ? fill : 'none'}" stroke="${fill}" stroke-width="1.8"/>`;
+          if (displayLabel) {
+            svg += `<text x="${x}" y="${y + 3.2}" text-anchor="middle" fill="${colorMode ? textFill : '#e2e8f0'}" font-size="${displayLabel.length > 1 ? 7.5 : 8.5}" font-weight="800" font-family="Inter, sans-serif">${displayLabel}</text>`;
+          }
+        } else {
+          // Fretted note dot
+          const relFret = startFret === 0 ? f : (f - startFret + 1);
+          if (relFret >= 1 && relFret <= numFrets) {
+            const y = topPad + (relFret - 0.5) * fretGap;
+            svg += `<circle cx="${x}" cy="${y}" r="${dotR}" fill="${fill}" stroke="#020617" stroke-width="1.4"/>`;
+            if (displayLabel) {
+              svg += `<text x="${x}" y="${y + 3.4}" text-anchor="middle" fill="${textFill}" font-size="${displayLabel.length > 1 ? 8 : 9.5}" font-weight="800" font-family="Inter, sans-serif">${displayLabel}</text>`;
+            }
+          }
+        }
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // =========================================================================
+    // 6. GLOBAL & MODULE STATE
+    // =========================================================================
+
+    const appState = {
+      mainTab: 'tones', // 'tones' | 'forms'
+      // Module 1 (Chord Tones)
+      tonesMode: 'reference', // 'reference' | 'quiz'
+      activeRefStageId: 1,
+      strictSpelling: true,
+      stageOrders: { 2: 'cof', 3: 'cof' },
+      currentStageId: null,
+      questions: [],
+      currentIndex: 0,
+      userInput: [],
+      streak: 0,
+      firstTryCorrectCount: 0,
+      hadMistakeOnCurrent: false,
+      missedItems: [],
+      isTransitioning: false,
+      roundStartTime: 0,
+      questionStartTime: 0,
+      timerInterval: null,
+
+      // Module 2 (AUG 5 Forms)
+      formsMode: 'ref', // 'ref' | 'quiz'
+      formsSelectedKey: 'OPEN', // 'OPEN' or key in COF_KEYS
+      formsFilter: 'ALL', // 'ALL' | 'E' | 'A' | 'D' | 'C' | 'G'
+      formsLabelMode: 'degree', // 'degree' | 'note'
+      formsColorMode: true,
+
+      // Module 2 Quiz State
+      fqBlindMode: false,
+      fqEnabledForms: ['E', 'A', 'D', 'C', 'G'],
+      fqDrillId: 1, // 1 | 2 | 3
+      fqQuestions: [],
+      fqIndex: 0,
+      fqStreak: 0,
+      fqFirstTryCorrect: 0,
+      fqHadMistake: false,
+      fqMissed: [],
+      fqTransitioning: false,
+      fqRoundStart: 0,
+      fqQStart: 0,
+      fqTimer: null,
+      // Current user selection in Drill 1/2/3
+      fqSelForm: null,
+      fqSelQual: null,
+      fqSelRoot: null,
+      fqSelCandIdx: null,
+      fqSelFret: null
+    };
+
+    function getBestTime(stageId) {
+      try {
+        const val = localStorage.getItem(`chord_reflex_best_stage_${stageId}`);
+        return val ? parseFloat(val) : null;
+      } catch (e) { return null; }
+    }
+
+    function saveBestTime(stageId, seconds) {
+      try {
+        const currentBest = getBestTime(stageId);
+        if (currentBest === null || seconds < currentBest) {
+          localStorage.setItem(`chord_reflex_best_stage_${stageId}`, seconds.toFixed(2));
+          return true;
+        }
+        return false;
+      } catch (e) { return false; }
+    }
+
+    // =========================================================================
+    // 7. TOP-LEVEL & SUB-TAB NAVIGATION
+    // =========================================================================
+
+    const mainTabTones = document.getElementById('main-tab-tones');
+    const mainTabForms = document.getElementById('main-tab-forms');
+    const moduleTones = document.getElementById('module-tones');
+    const moduleForms = document.getElementById('module-forms');
+    const btnSpellingMode = document.getElementById('btn-spelling-mode');
+
+    function switchMainTab(tab) {
+      stopTimers();
+      stopFormsTimer();
+      appState.mainTab = tab;
+
+      if (tab === 'tones') {
+        mainTabTones.className = 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+        mainTabForms.className = 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200';
+        moduleTones.classList.remove('hidden');
+        moduleForms.classList.add('hidden');
+        btnSpellingMode.classList.remove('hidden');
+        showTonesView(appState.tonesMode === 'reference' ? 'reference' : 'quiz-menu');
+      } else {
+        mainTabForms.className = 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+        mainTabTones.className = 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200';
+        moduleForms.classList.remove('hidden');
+        moduleTones.classList.add('hidden');
+        btnSpellingMode.classList.add('hidden');
+        showFormsView(appState.formsMode === 'ref' ? 'ref' : 'quiz-menu');
+      }
+    }
+
+    // =========================================================================
+    // 8. MODULE 1: CHORD TONES REFLEX TRAINER LOGIC
+    // =========================================================================
+
+    const tabModeRef = document.getElementById('tab-mode-ref');
+    const tabModeQuiz = document.getElementById('tab-mode-quiz');
+    const viewReference = document.getElementById('view-reference');
+    const viewQuizMenu = document.getElementById('view-quiz-menu');
+    const viewPractice = document.getElementById('view-practice');
+    const viewSummary = document.getElementById('view-summary');
+    const refSubtabsEl = document.getElementById('ref-subtabs');
+    const refStageTitleEl = document.getElementById('ref-stage-title');
+    const refStageDescEl = document.getElementById('ref-stage-desc');
+    const refContentEl = document.getElementById('ref-content');
+    const stageListEl = document.getElementById('stage-list');
+    const metricProgress = document.getElementById('metric-progress');
+    const metricStreak = document.getElementById('metric-streak');
+    const metricQTimer = document.getElementById('metric-q-timer');
+    const metricTotalTimer = document.getElementById('metric-total-timer');
+    const questionCard = document.getElementById('question-card');
+    const stageBadge = document.getElementById('stage-badge');
+    const chordSymbolEl = document.getElementById('chord-symbol');
+    const chordSubtitleEl = document.getElementById('chord-subtitle');
+    const answerSlotsEl = document.getElementById('answer-slots');
+    const feedbackContentEl = document.getElementById('feedback-content');
+
+    function showTonesView(viewName) {
+      viewReference.classList.add('hidden');
+      viewQuizMenu.classList.add('hidden');
+      viewPractice.classList.add('hidden');
+      viewSummary.classList.add('hidden');
+
+      const isRef = viewName === 'reference';
+      appState.tonesMode = isRef ? 'reference' : 'quiz';
+      tabModeRef.className = isRef
+        ? 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow'
+        : 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200';
+      tabModeQuiz.className = !isRef
+        ? 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-slate-800 text-amber-400 shadow'
+        : 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200';
+
+      if (viewName === 'reference') {
+        stopTimers();
+        renderReferenceView();
+        viewReference.classList.remove('hidden');
+      } else if (viewName === 'quiz-menu') {
+        stopTimers();
+        renderStageCards();
+        viewQuizMenu.classList.remove('hidden');
+      } else if (viewName === 'practice') {
+        viewPractice.classList.remove('hidden');
+      } else if (viewName === 'summary') {
+        stopTimers();
+        viewSummary.classList.remove('hidden');
+      }
+    }
+
+    function renderReferenceView() {
+      refSubtabsEl.innerHTML = '';
+      STAGES.forEach(st => {
+        const isActive = st.id === appState.activeRefStageId;
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+          isActive
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/50'
+            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200 hover:border-slate-700'
+        }`;
+        btn.textContent = st.shortTitle;
+        btn.addEventListener('click', () => {
+          appState.activeRefStageId = st.id;
+          renderReferenceView();
+        });
+        refSubtabsEl.appendChild(btn);
+      });
+
+      const stageInfo = STAGES.find(s => s.id === appState.activeRefStageId);
+      refStageTitleEl.textContent = stageInfo.title;
+      refStageDescEl.textContent = stageInfo.desc;
+
+      if (appState.activeRefStageId === 1) renderRefStage1();
+      else if (appState.activeRefStageId === 2) renderRefTriadTable(STAGE_2_CHORDS, '1 - 3 - 5');
+      else if (appState.activeRefStageId === 3) renderRefTriadTable(STAGE_3_CHORDS, '1 - b3 - 5');
+      else if (appState.activeRefStageId === 4) renderRefStage4();
+      else if (appState.activeRefStageId === 5) renderRefStage5();
+    }
+
+    function renderRefStage1() {
+      const groups = [
+        { label: '大三和弦 (Major：1 - 3 - 5)', badge: 'text-teal-400', items: STAGE_1_CHORDS.filter(c => c.quality === '大三') },
+        { label: '小三和弦 (Minor：1 - b3 - 5)', badge: 'text-amber-400', items: STAGE_1_CHORDS.filter(c => c.quality === '小三') },
+        { label: '減三和弦 (Dim：1 - b3 - b5)', badge: 'text-rose-400', items: STAGE_1_CHORDS.filter(c => c.quality === '減三') }
+      ];
+      refContentEl.innerHTML = groups.map(g => `
+        <div class="space-y-2">
+          <div class="text-xs font-bold ${g.badge} px-1">${g.label}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${g.items.map(c => `
+              <button type="button" data-play-notes="${c.notes.join(',')}" class="chord-row-click text-left bg-slate-900 hover:bg-slate-800/90 border border-slate-800 hover:border-slate-600 rounded-xl p-3.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xl font-black text-white">${c.symbol}</span>
+                    <span class="text-[11px] text-slate-400">${c.quality}</span>
+                  </div>
+                  <div class="mt-2 flex items-center">${renderChordPills(c.notes)}</div>
+                </div>
+                <span class="text-slate-500 text-sm">🔊</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      attachPlayListeners(refContentEl);
+    }
+
+    function renderRefTriadTable(chords, formulaLabel) {
+      refContentEl.innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-300">五度圈順序排列（點擊任一列試聽）</span>
+            <span class="font-mono text-slate-400">AUG 公式：${formulaLabel}</span>
+          </div>
+          <div class="divide-y divide-slate-800/70">
+            ${chords.map((c, idx) => `
+              <button type="button" data-play-notes="${c.notes.join(',')}" class="chord-row-click w-full text-left px-3.5 py-2.5 hover:bg-slate-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <span class="text-[11px] font-mono text-slate-600 w-4">${idx + 1}</span>
+                  <span class="text-base sm:text-lg font-black text-white w-12">${c.symbol}</span>
+                  <div class="flex items-center">${renderChordPills(c.notes)}</div>
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-2 pl-7 sm:pl-0">
+                  <span class="text-xs text-slate-400">${c.tip}</span>
+                  <span class="text-slate-600 text-xs shrink-0">🔊</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      attachPlayListeners(refContentEl);
+    }
+
+    function renderRefStage4() {
+      refContentEl.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">
+            <div class="text-xs font-bold text-white mb-1.5">大七和弦 (Maj7)</div>
+            <div class="flex items-center justify-center gap-1">
+              ${renderNotePill('1', 'root', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('3', 'third', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('5', 'fifth', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('7', 'seventh', 'min-w-[26px] px-1.5 text-xs')}
+            </div>
+            <div class="text-[11px] text-purple-300 mt-1.5">根音往下半音</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">
+            <div class="text-xs font-bold text-white mb-1.5">屬七和弦 (Dom 7)</div>
+            <div class="flex items-center justify-center gap-1">
+              ${renderNotePill('1', 'root', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('3', 'third', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('5', 'fifth', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('b7', 'seventh', 'min-w-[26px] px-1.5 text-xs')}
+            </div>
+            <div class="text-[11px] text-purple-300 mt-1.5">根音往下全音</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">
+            <div class="text-xs font-bold text-white mb-1.5">小七和弦 (m7)</div>
+            <div class="flex items-center justify-center gap-1">
+              ${renderNotePill('1', 'root', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('b3', 'third', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('5', 'fifth', 'min-w-[26px] px-1.5 text-xs')}
+              ${renderNotePill('b7', 'seventh', 'min-w-[26px] px-1.5 text-xs')}
+            </div>
+            <div class="text-[11px] text-purple-300 mt-1.5">小三 + 根音往下全音</div>
+          </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-800 text-xs font-bold text-slate-300">
+            12 調基礎七和弦速查（點擊任一和弦試聽）
+          </div>
+          <div class="divide-y divide-slate-800/70">
+            ${TWELVE_KEYS_DATA.map(row => {
+              const maj7Notes = [row.key, row.maj3, row.p5, row.maj7];
+              const dom7Notes = [row.key, row.maj3, row.p5, row.min7];
+              const m7Notes = row.m7Notes;
+              return `
+                <div class="p-3 grid grid-cols-1 md:grid-cols-3 gap-2">
+                  <button type="button" data-play-notes="${maj7Notes.join(',')}" class="chord-row-click bg-slate-950/70 hover:bg-slate-800 border border-slate-800/80 rounded-xl p-2.5 text-left">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-sm font-black text-white">${row.key}maj7</span>
+                      <span class="text-[10px] text-slate-500">🔊</span>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-0.5">${renderChordPills(maj7Notes)}</div>
+                  </button>
+                  <button type="button" data-play-notes="${dom7Notes.join(',')}" class="chord-row-click bg-slate-950/70 hover:bg-slate-800 border border-slate-800/80 rounded-xl p-2.5 text-left">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-sm font-black text-white">${row.key}7</span>
+                      <span class="text-[10px] text-slate-500">🔊</span>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-0.5">${renderChordPills(dom7Notes)}</div>
+                  </button>
+                  <button type="button" data-play-notes="${m7Notes.join(',')}" class="chord-row-click bg-slate-950/70 hover:bg-slate-800 border border-slate-800/80 rounded-xl p-2.5 text-left">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-sm font-black text-white">${row.m7Name}</span>
+                      <span class="text-[10px] text-slate-500">🔊</span>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-0.5">${renderChordPills(m7Notes)}</div>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      attachPlayListeners(refContentEl);
+    }
+
+    function renderRefStage5() {
+      refContentEl.innerHTML = `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="grid grid-cols-5 gap-1 px-3 py-2.5 bg-slate-900/95 border-b border-slate-800 text-[11px] sm:text-xs font-bold text-center">
+            <div class="text-red-400">根音 1</div>
+            <div class="text-yellow-400">大三 3</div>
+            <div class="text-yellow-400/80">小三 b3</div>
+            <div class="text-purple-400">大七 7</div>
+            <div class="text-purple-400/80">小七 b7</div>
+          </div>
+          <div class="divide-y divide-slate-800/70">
+            ${TWELVE_KEYS_DATA.map(row => {
+              const sampleDom7 = [row.key, row.maj3, row.p5, row.min7];
+              return `
+                <button type="button" data-play-notes="${sampleDom7.join(',')}" class="chord-row-click w-full grid grid-cols-5 gap-1 px-3 py-2.5 items-center text-center hover:bg-slate-800/70">
+                  <div>${renderNotePill(row.key, 'root')}</div>
+                  <div>${renderNotePill(row.maj3, 'third')}</div>
+                  <div>${renderNotePill(row.min3, 'third', 'opacity-85')}</div>
+                  <div>${renderNotePill(row.maj7, 'seventh')}</div>
+                  <div>${renderNotePill(row.min7, 'seventh', 'opacity-85')}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      attachPlayListeners(refContentEl);
+    }
+
+    function attachPlayListeners(container) {
+      container.querySelectorAll('[data-play-notes]').forEach(el => {
+        el.addEventListener('click', () => {
+          playChordNotes(el.dataset.playNotes.split(','), true);
+        });
+      });
+    }
+
+    function buildNoteGrid() {
+      const rowSharp = document.getElementById('grid-row-sharp');
+      const rowNatural = document.getElementById('grid-row-natural');
+      const rowFlat = document.getElementById('grid-row-flat');
+      rowSharp.innerHTML = ''; rowNatural.innerHTML = ''; rowFlat.innerHTML = '';
+
+      LETTERS.forEach(letter => {
+        rowSharp.appendChild(createNoteButton(`${letter}#`, 'sharp'));
+        rowNatural.appendChild(createNoteButton(letter, 'natural'));
+        rowFlat.appendChild(createNoteButton(`${letter}b`, 'flat'));
+      });
+    }
+
+    function createNoteButton(note, type) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      let base = 'note-btn w-full min-h-[46px] sm:min-h-[50px] rounded-xl font-bold text-sm sm:text-base flex items-center justify-center border focus:outline-none ';
+      if (type === 'natural') base += 'bg-slate-800 hover:bg-slate-700 text-white border-slate-600 shadow-sm';
+      else if (type === 'sharp') base += 'bg-slate-900 hover:bg-slate-800 text-amber-300/90 border-slate-800';
+      else base += 'bg-slate-900 hover:bg-slate-800 text-teal-300/90 border-slate-800';
+      btn.className = base;
+      btn.textContent = note;
+      btn.addEventListener('click', () => handleNoteTap(note));
+      return btn;
+    }
+
+    function renderStageCards() {
+      stageListEl.innerHTML = '';
+      STAGES.forEach(stage => {
+        const best = getBestTime(stage.id);
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 transition-all flex flex-col gap-3';
+
+        const bestHtml = best !== null
+          ? `<span class="text-[11px] font-mono font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">🏆 最快 ${best.toFixed(1)}s</span>`
+          : `<span class="text-[11px] text-slate-500 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800">${stage.countText}</span>`;
+
+        let orderToggleHtml = '';
+        if (stage.hasOrderToggle) {
+          const isCof = appState.stageOrders[stage.id] === 'cof';
+          orderToggleHtml = `
+            <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 w-fit">
+              <button data-stage="${stage.id}" data-order="cof" class="order-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${isCof ? 'bg-slate-800 text-amber-400' : 'text-slate-400 hover:text-slate-200'}">五度圈順序</button>
+              <button data-stage="${stage.id}" data-order="random" class="order-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${!isCof ? 'bg-slate-800 text-teal-400' : 'text-slate-400 hover:text-slate-200'}">隨機出題</button>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">${stage.title}</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${stage.desc}</p>
+            </div>
+            <div class="shrink-0">${bestHtml}</div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div>${orderToggleHtml}</div>
+            <div class="flex items-center gap-2">
+              <button data-view-ref="${stage.id}" class="view-ref-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition-colors">📖 看表</button>
+              <button data-start-stage="${stage.id}" class="start-stage-btn px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors shadow-md shadow-amber-500/15">開始練習 →</button>
+            </div>
+          </div>
+        `;
+        stageListEl.appendChild(card);
+      });
+
+      document.querySelectorAll('.order-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          appState.stageOrders[parseInt(e.currentTarget.dataset.stage, 10)] = e.currentTarget.dataset.order;
+          renderStageCards();
+        });
+      });
+      document.querySelectorAll('.view-ref-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          appState.activeRefStageId = parseInt(e.currentTarget.dataset.viewRef, 10);
+          showTonesView('reference');
+        });
+      });
+      document.querySelectorAll('.start-stage-btn').forEach(btn => {
+        btn.addEventListener('click', e => startStage(parseInt(e.currentTarget.dataset.startStage, 10)));
+      });
+    }
+
+    function buildQuestionsForStage(stageId) {
+      if (stageId === 1) return shuffleArray(STAGE_1_CHORDS).map(c => ({ ...c, targetNotes: c.notes, mode: 'full' }));
+      if (stageId === 2) return (appState.stageOrders[2] === 'cof' ? [...STAGE_2_CHORDS] : shuffleArray(STAGE_2_CHORDS)).map(c => ({ ...c, targetNotes: c.notes, mode: 'full' }));
+      if (stageId === 3) return (appState.stageOrders[3] === 'cof' ? [...STAGE_3_CHORDS] : shuffleArray(STAGE_3_CHORDS)).map(c => ({ ...c, targetNotes: c.notes, mode: 'full' }));
+      if (stageId === 4) return shuffleArray(STAGE_4_POOL).slice(0, 12).map(c => ({ ...c, targetNotes: c.notes, mode: 'full' }));
+      if (stageId === 5) {
+        return shuffleArray(STAGE_4_POOL).slice(0, 12).map(c => {
+          const askThird = Math.random() < 0.5;
+          const targetIdx = askThird ? 1 : 3;
+          return {
+            ...c, mode: 'single', targetIndex: targetIdx,
+            targetLabel: askThird ? '三音 (3rd)' : '七音 (7th)',
+            targetDegreeKey: askThird ? 'third' : 'seventh',
+            targetNotes: [c.notes[targetIdx]],
+            tip: `${c.symbol} 公式 ${c.formula} → ${c.tip}`
+          };
+        });
+      }
+      return [];
+    }
+
+    function startStage(stageId, customQuestions = null) {
+      getAudioContext();
+      appState.currentStageId = stageId;
+      appState.activeRefStageId = stageId;
+      appState.questions = customQuestions ? [...customQuestions] : buildQuestionsForStage(stageId);
+      appState.currentIndex = 0;
+      appState.userInput = [];
+      appState.streak = 0;
+      appState.firstTryCorrectCount = 0;
+      appState.missedItems = [];
+      appState.isTransitioning = false;
+      appState.roundStartTime = performance.now();
+
+      const stageInfo = STAGES.find(s => s.id === stageId);
+      stageBadge.textContent = customQuestions ? `${stageInfo.title}（錯題特訓）` : stageInfo.title;
+      showTonesView('practice');
+      loadCurrentQuestion();
+      startTimers();
+    }
+
+    function loadCurrentQuestion() {
+      const q = appState.questions[appState.currentIndex];
+      appState.userInput = [];
+      appState.hadMistakeOnCurrent = false;
+      appState.questionStartTime = performance.now();
+
+      metricProgress.textContent = `${appState.currentIndex + 1} / ${appState.questions.length}`;
+      metricStreak.textContent = appState.streak;
+      chordSymbolEl.textContent = q.symbol;
+      if (q.mode === 'single') {
+        const colorClass = q.targetDegreeKey === 'third' ? 'text-yellow-400' : 'text-purple-400';
+        chordSubtitleEl.innerHTML = `請直接選出 <span class="${colorClass} font-bold">${q.targetLabel}</span>`;
+      } else {
+        chordSubtitleEl.textContent = `${q.name} — 請依序選出組成音`;
+      }
+
+      setFeedback('', 'neutral');
+      renderAnswerSlots();
+      questionCard.classList.remove('animate-pop');
+      void questionCard.offsetWidth;
+      questionCard.classList.add('animate-pop');
+    }
+
+    function renderAnswerSlots() {
+      const q = appState.questions[appState.currentIndex];
+      answerSlotsEl.innerHTML = '';
+      const slotConfigs = q.mode === 'single'
+        ? [{ label: q.targetLabel, degree: q.targetDegreeKey }]
+        : (q.targetNotes.length === 4
+            ? [{ label: '根音 1', degree: 'root' }, { label: '三音 3', degree: 'third' }, { label: '五音 5', degree: 'fifth' }, { label: '七音 7', degree: 'seventh' }]
+            : [{ label: '根音 1', degree: 'root' }, { label: '三音 3', degree: 'third' }, { label: '五音 5', degree: 'fifth' }]);
+
+      slotConfigs.forEach((cfg, idx) => {
+        const val = appState.userInput[idx] || '';
+        const isCurrent = idx === appState.userInput.length;
+        const st = AUG_DEGREE_STYLE[cfg.degree];
+        const slot = document.createElement('div');
+        let cls = 'flex flex-col items-center justify-center rounded-xl border-2 transition-all ' + (q.mode === 'single' ? 'w-32 h-20 ' : 'w-16 sm:w-20 h-16 sm:h-18 ');
+        if (val) cls += `bg-slate-800 ${st.slotBorder} text-white`;
+        else if (isCurrent) cls += `bg-slate-950 ${st.slotActive} text-slate-400 shadow-inner`;
+        else cls += 'bg-slate-950/60 border-slate-800 text-slate-600';
+        slot.className = cls;
+        slot.innerHTML = `<span class="text-[10px] font-bold ${st.label}">${cfg.label}</span><span class="text-lg sm:text-xl font-black mt-0.5">${val || '·'}</span>`;
+        answerSlotsEl.appendChild(slot);
+      });
+    }
+
+    function setFeedback(html, type = 'neutral') {
+      feedbackContentEl.innerHTML = html;
+      feedbackContentEl.className = 'text-xs sm:text-sm leading-snug font-medium ' +
+        (type === 'success' ? 'text-teal-400' : type === 'error' ? 'text-rose-400' : type === 'warn' ? 'text-amber-300' : 'text-slate-400');
+    }
+
+    function handleNoteTap(note) {
+      if (appState.isTransitioning) return;
+      const q = appState.questions[appState.currentIndex];
+      if (appState.userInput.length >= q.targetNotes.length) return;
+      playSingleTapSound(note);
+      appState.userInput.push(note);
+      renderAnswerSlots();
+      if (appState.userInput.length === q.targetNotes.length) evaluateAnswer();
+    }
+
+    function evaluateAnswer() {
+      const q = appState.questions[appState.currentIndex];
+      const expected = q.targetNotes;
+      const actual = appState.userInput;
+      let exactMatch = true, pitchMatch = true, enharmonicDiffs = [];
+
+      for (let i = 0; i < expected.length; i++) {
+        if (actual[i] !== expected[i]) {
+          exactMatch = false;
+          if (PITCH_CLASS[actual[i]] !== PITCH_CLASS[expected[i]]) pitchMatch = false;
+          else enharmonicDiffs.push({ got: actual[i], want: expected[i] });
+        }
+      }
+
+      if (exactMatch) {
+        handleCorrectAnswer(`<div class="flex items-center justify-center flex-wrap gap-1"><span>✓ 正確！</span> ${renderChordPills(q.notes)}</div>`, 'success');
+        return;
+      }
+      if (pitchMatch) {
+        const diff = enharmonicDiffs[0];
+        const msg = `音高正確，但三度堆疊拼法應為 <strong>${diff.want}</strong>（骨架 ${q.notes.map(n => n[0]).join('-')}）`;
+        if (!appState.strictSpelling) {
+          handleCorrectAnswer(`✓ ${msg}`, 'warn');
+        } else {
+          recordMistake(q);
+          setFeedback(`⚠️ ${msg}，請再試一次！`, 'warn');
+          triggerShakeAndReset();
+        }
+        return;
+      }
+
+      recordMistake(q);
+      setFeedback(`✕ 再想一下！AUG 公式 <span class="font-mono text-white">${q.formula}</span> ｜ ${q.tip}`, 'error');
+      triggerShakeAndReset();
+    }
+
+    function recordMistake(q) {
+      if (!appState.hadMistakeOnCurrent) {
+        appState.hadMistakeOnCurrent = true;
+        appState.streak = 0;
+        metricStreak.textContent = '0';
+        if (!appState.missedItems.some(item => item.symbol === q.symbol && item.targetLabel === q.targetLabel)) {
+          appState.missedItems.push(q);
+        }
+      }
+    }
+
+    function triggerShakeAndReset() {
+      questionCard.classList.remove('animate-shake');
+      void questionCard.offsetWidth;
+      questionCard.classList.add('animate-shake');
+      appState.isTransitioning = true;
+      setTimeout(() => {
+        appState.userInput = [];
+        renderAnswerSlots();
+        appState.isTransitioning = false;
+      }, 420);
+    }
+
+    function handleCorrectAnswer(messageHtml, type) {
+      const q = appState.questions[appState.currentIndex];
+      appState.isTransitioning = true;
+      if (!appState.hadMistakeOnCurrent) {
+        appState.firstTryCorrectCount++;
+        appState.streak++;
+        metricStreak.textContent = appState.streak;
+      }
+      setFeedback(messageHtml, type);
+      playChordNotes(q.notes, true);
+      setTimeout(() => {
+        appState.currentIndex++;
+        appState.isTransitioning = false;
+        if (appState.currentIndex < appState.questions.length) loadCurrentQuestion();
+        else finishRound();
+      }, type === 'warn' ? 1200 : 650);
+    }
+
+    function startTimers() {
+      stopTimers();
+      appState.timerInterval = setInterval(() => {
+        const now = performance.now();
+        metricQTimer.textContent = `${((now - appState.questionStartTime) / 1000).toFixed(1)}s`;
+        const totalSec = (now - appState.roundStartTime) / 1000;
+        metricTotalTimer.textContent = `${Math.floor(totalSec / 60).toString().padStart(2, '0')}:${Math.floor(totalSec % 60).toString().padStart(2, '0')}`;
+      }, 100);
+    }
+
+    function stopTimers() {
+      if (appState.timerInterval) { clearInterval(appState.timerInterval); appState.timerInterval = null; }
+    }
+
+    function finishRound() {
+      stopTimers();
+      const totalSec = (performance.now() - appState.roundStartTime) / 1000;
+      const accuracy = Math.round((appState.firstTryCorrectCount / appState.questions.length) * 100);
+      const stageInfo = STAGES.find(s => s.id === appState.currentStageId);
+      document.getElementById('summary-stage-title').textContent = stageInfo.title;
+      document.getElementById('sum-total-time').textContent = `${totalSec.toFixed(1)}s`;
+      document.getElementById('sum-avg-time').textContent = `${(totalSec / appState.questions.length).toFixed(1)}s`;
+      document.getElementById('sum-accuracy').textContent = `${accuracy}%`;
+
+      const isFullRound = appState.questions.length >= (appState.currentStageId === 1 ? 7 : 12);
+      const isNewRecord = isFullRound && accuracy >= 80 && saveBestTime(appState.currentStageId, totalSec);
+      document.getElementById('sum-record-banner').classList.toggle('hidden', !isNewRecord);
+
+      const missedSection = document.getElementById('missed-section');
+      const missedList = document.getElementById('missed-list');
+      const btnRetryMissed = document.getElementById('btn-retry-missed');
+
+      if (appState.missedItems.length > 0) {
+        missedSection.classList.remove('hidden');
+        btnRetryMissed.classList.remove('hidden');
+        missedList.innerHTML = '';
+        appState.missedItems.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chord-row-click w-full text-left bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-1.5';
+          const headerHtml = item.mode === 'single'
+            ? `<div class="flex items-center gap-2"><span class="text-base font-black text-white">${item.symbol}</span> <span class="text-xs text-slate-400">的${item.targetLabel} →</span> ${renderNotePill(item.targetNotes[0], item.targetDegreeKey)}</div>`
+            : `<div class="flex items-center gap-2 flex-wrap"><span class="text-base font-black text-white w-14">${item.symbol}</span> ${renderChordPills(item.notes)}</div>`;
+          btn.innerHTML = `<div class="flex items-center justify-between gap-2">${headerHtml}<span class="text-slate-500 text-xs">🔊</span></div><div class="text-xs text-slate-400">💡 ${item.tip}</div>`;
+          btn.addEventListener('click', () => playChordNotes(item.notes, true));
+          missedList.appendChild(btn);
+        });
+      } else {
+        missedSection.classList.add('hidden');
+        btnRetryMissed.classList.add('hidden');
+      }
+      showTonesView('summary');
+    }
+
+    // =========================================================================
+    // 9. MODULE 2: AUG 5 FORMS REFERENCE MATRIX
+    // =========================================================================
+
+    const tabFormsRef = document.getElementById('tab-forms-ref');
+    const tabFormsQuiz = document.getElementById('tab-forms-quiz');
+    const viewFormsRef = document.getElementById('view-forms-ref');
+    const viewFormsQuizMenu = document.getElementById('view-forms-quiz-menu');
+    const viewFormsPractice = document.getElementById('view-forms-practice');
+    const viewFormsSummary = document.getElementById('view-forms-summary');
+
+    function showFormsView(viewName) {
+      viewFormsRef.classList.add('hidden');
+      viewFormsQuizMenu.classList.add('hidden');
+      viewFormsPractice.classList.add('hidden');
+      viewFormsSummary.classList.add('hidden');
+
+      const isRef = viewName === 'ref';
+      appState.formsMode = isRef ? 'ref' : 'quiz';
+      tabFormsRef.className = isRef
+        ? 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-slate-800 text-white shadow'
+        : 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200';
+      tabFormsQuiz.className = !isRef
+        ? 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-slate-800 text-amber-400 shadow'
+        : 'py-1.5 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200';
+
+      if (viewName === 'ref') {
+        stopFormsTimer();
+        renderFormsReference();
+        viewFormsRef.classList.remove('hidden');
+      } else if (viewName === 'quiz-menu') {
+        stopFormsTimer();
+        renderFormsQuizMenuControls();
+        viewFormsQuizMenu.classList.remove('hidden');
+      } else if (viewName === 'practice') {
+        viewFormsPractice.classList.remove('hidden');
+      } else if (viewName === 'summary') {
+        stopFormsTimer();
+        viewFormsSummary.classList.remove('hidden');
+      }
+    }
+
+    function renderFormsReference() {
+      // 1. Key Transpose Bar
+      const keyBar = document.getElementById('forms-key-bar');
+      keyBar.innerHTML = '';
+      const keyOptions = ['OPEN', ...COF_KEYS];
+      keyOptions.forEach(k => {
+        const active = appState.formsSelectedKey === k;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+          active
+            ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
+            : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+        }`;
+        btn.textContent = k === 'OPEN' ? '開放/原形' : k;
+        btn.addEventListener('click', () => {
+          appState.formsSelectedKey = k;
+          renderFormsReference();
+        });
+        keyBar.appendChild(btn);
+      });
+
+      document.getElementById('forms-key-hint').textContent =
+        appState.formsSelectedKey === 'OPEN' ? '目前：開放原形 (E/A/D/C/G)' : `目前移調：${appState.formsSelectedKey} 調封閉把位`;
+
+      // 2. Form Filter Bar
+      const filterBar = document.getElementById('forms-filter-bar');
+      filterBar.innerHTML = '';
+      ['ALL', ...FORM_ORDER].forEach(f => {
+        const active = appState.formsFilter === f;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${
+          active
+            ? 'bg-teal-500/20 text-teal-300 border-teal-500/50'
+            : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-slate-200'
+        }`;
+        btn.textContent = f === 'ALL' ? '全部 5 Form' : `${f} Form`;
+        btn.addEventListener('click', () => {
+          appState.formsFilter = f;
+          renderFormsReference();
+        });
+        filterBar.appendChild(btn);
+      });
+
+      // 3. Matrix Cards
+      const container = document.getElementById('forms-matrix-container');
+      container.innerHTML = '';
+      const formsToShow = appState.formsFilter === 'ALL' ? FORM_ORDER : [appState.formsFilter];
+
+      formsToShow.forEach(fId => {
+        const form = AUG_FORMS[fId];
+        const section = document.createElement('div');
+        section.className = 'bg-slate-900/70 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3';
+
+        const sampleMaj = computeTransposedVoicing(fId, 'maj', appState.formsSelectedKey);
+        const fretHint = sampleMaj.shift === 0
+          ? `開放原形（根音在 ${form.rootStringLabel} 第 ${sampleMaj.rootFret} 格）`
+          : `移調至 ${sampleMaj.rootName}（根音在 ${form.rootStringLabel} 第 ${sampleMaj.rootFret} 格）`;
+
+        section.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-800/80 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 text-xs font-black">${form.name}</span>
+              <span class="text-xs text-slate-400 font-medium">${fretHint}</span>
+            </div>
+            <span class="text-[11px] text-slate-500">點擊任一指型圖即可刷弦試聽 🔊</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5" id="form-grid-${fId}"></div>
+        `;
+        container.appendChild(section);
+
+        const gridEl = section.querySelector(`#form-grid-${fId}`);
+        AUG_QUALITIES.forEach(q => {
+          const voicing = computeTransposedVoicing(fId, q.id, appState.formsSelectedKey);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'chord-row-click bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-600 rounded-xl p-2.5 flex flex-col items-center text-center';
+          card.innerHTML = `
+            <div class="w-full flex items-center justify-between px-1 mb-1">
+              <span class="text-sm font-black text-white">${voicing.chordTitle}</span>
+              <span class="text-[10px] font-semibold text-slate-400">${q.zh}</span>
+            </div>
+            ${renderChordSVG(voicing, {
+              labelMode: appState.formsLabelMode,
+              colorMode: appState.formsColorMode,
+              showFretNumber: true,
+              compact: true
+            })}
+          `;
+          card.addEventListener('click', () => strumGuitarVoicing(voicing.frets));
+          gridEl.appendChild(card);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 10. MODULE 2: AUG FORMS 3 PRACTICE DRILLS
+    // =========================================================================
+
+    function renderFormsQuizMenuControls() {
+      // Blind mode toggle UI
+      const dot = document.getElementById('blind-dot');
+      const btn = document.getElementById('btn-forms-blind-toggle');
+      if (appState.fqBlindMode) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]';
+        btn.className = 'shrink-0 px-3 py-2 rounded-xl border border-rose-500/50 bg-rose-500/10 text-rose-300 text-xs font-bold flex items-center gap-2 transition-colors';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600';
+        btn.className = 'shrink-0 px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 hover:bg-slate-800 text-slate-300 text-xs font-bold flex items-center gap-2 transition-colors';
+      }
+
+      // Form checkboxes
+      const boxContainer = document.getElementById('forms-quiz-checkboxes');
+      boxContainer.innerHTML = '';
+      FORM_ORDER.forEach(fId => {
+        const checked = appState.fqEnabledForms.includes(fId);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+          checked
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/50'
+            : 'bg-slate-950 text-slate-500 border-slate-800 hover:text-slate-300'
+        }`;
+        b.textContent = `${checked ? '✓ ' : ''}${fId} Form`;
+        b.addEventListener('click', () => {
+          if (checked && appState.fqEnabledForms.length === 1) return; // keep at least 1
+          if (checked) appState.fqEnabledForms = appState.fqEnabledForms.filter(x => x !== fId);
+          else appState.fqEnabledForms.push(fId);
+          renderFormsQuizMenuControls();
+        });
+        boxContainer.appendChild(b);
+      });
+    }
+
+    function buildFormsDrillQuestions(drillId) {
+      const enabled = appState.fqEnabledForms.length > 0 ? appState.fqEnabledForms : FORM_ORDER;
+      const questions = [];
+
+      for (let i = 0; i < 10; i++) {
+        const formId = enabled[Math.floor(Math.random() * enabled.length)];
+        const qual = AUG_QUALITIES[Math.floor(Math.random() * AUG_QUALITIES.length)];
+
+        if (drillId === 1) {
+          // Drill 1: Shape & Quality (no fret numbers)
+          const voicing = computeTransposedVoicing(formId, qual.id, 'OPEN');
+          questions.push({ drillId, formId, qualityId: qual.id, voicing });
+        } else if (drillId === 2) {
+          // Drill 2: Movable diagram with fret number -> identify Root + Quality
+          const targetKey = COF_KEYS[Math.floor(Math.random() * COF_KEYS.length)];
+          const voicing = computeTransposedVoicing(formId, qual.id, targetKey);
+          questions.push({ drillId, formId, qualityId: qual.id, targetKey, voicing });
+        } else {
+          // Drill 3: Work Backwards (Target Chord + Form -> pick 1 of 4 shapes + root fret 0-11)
+          const targetKey = COF_KEYS[Math.floor(Math.random() * COF_KEYS.length)];
+          const voicing = computeTransposedVoicing(formId, qual.id, targetKey);
+          // Generate 3 distractor shapes from same Form (different qualities)
+          const otherQuals = shuffleArray(AUG_QUALITIES.filter(q => q.id !== qual.id)).slice(0, 3);
+          const candidates = shuffleArray([
+            { qualityId: qual.id, isCorrect: true, voicing: computeTransposedVoicing(formId, qual.id, 'OPEN') },
+            ...otherQuals.map(oq => ({ qualityId: oq.id, isCorrect: false, voicing: computeTransposedVoicing(formId, oq.id, 'OPEN') }))
+          ]);
+          const correctRootFret = voicing.rootFret % 12;
+          questions.push({ drillId, formId, qualityId: qual.id, targetKey, voicing, candidates, correctRootFret });
+        }
+      }
+      return questions;
+    }
+
+    function startFormsDrill(drillId, customQuestions = null) {
+      getAudioContext();
+      appState.fqDrillId = drillId;
+      appState.fqQuestions = customQuestions ? [...customQuestions] : buildFormsDrillQuestions(drillId);
+      appState.fqIndex = 0;
+      appState.fqStreak = 0;
+      appState.fqFirstTryCorrect = 0;
+      appState.fqMissed = [];
+      appState.fqTransitioning = false;
+      appState.fqRoundStart = performance.now();
+
+      const names = {
+        1: '練習 1：指型與性質速認',
+        2: '練習 2：看把位認和弦名 (AUG 5A)',
+        3: '練習 3：點名找把位 (AUG 倒推法)'
+      };
+      document.getElementById('fq-drill-badge').textContent = customQuestions ? `${names[drillId]}（錯題特訓）` : names[drillId];
+
+      showFormsView('practice');
+      loadFormsQuestion();
+      startFormsTimer();
+    }
+
+    function loadFormsQuestion() {
+      const q = appState.fqQuestions[appState.fqIndex];
+      appState.fqHadMistake = false;
+      appState.fqQStart = performance.now();
+      appState.fqSelForm = null;
+      appState.fqSelQual = null;
+      appState.fqSelRoot = null;
+      appState.fqSelCandIdx = null;
+      appState.fqSelFret = null;
+
+      document.getElementById('fq-progress').textContent = `${appState.fqIndex + 1} / ${appState.fqQuestions.length}`;
+      document.getElementById('fq-streak').textContent = appState.fqStreak;
+      setFormsFeedback('', 'neutral');
+
+      const promptArea = document.getElementById('fq-prompt-area');
+      const controlsArea = document.getElementById('fq-controls-area');
+      const svgOpts = {
+        labelMode: appState.fqBlindMode ? 'none' : 'degree',
+        colorMode: !appState.fqBlindMode,
+        compact: false
+      };
+
+      if (q.drillId === 1) {
+        promptArea.innerHTML = `
+          <div class="w-40">${renderChordSVG(q.voicing, { ...svgOpts, showFretNumber: false })}</div>
+          <div class="text-xs text-slate-400 mt-1">請選出這個形狀的 <strong class="text-white">Form</strong> 與 <strong class="text-white">和弦性質</strong></div>
+        `;
+        renderDrill1Controls(controlsArea);
+      } else if (q.drillId === 2) {
+        promptArea.innerHTML = `
+          <div class="w-40">${renderChordSVG(q.voicing, { ...svgOpts, showFretNumber: true })}</div>
+          <div class="text-xs text-slate-400 mt-1">觀察格數與形狀，選出 <strong class="text-white">根音</strong> 與 <strong class="text-white">和弦性質</strong></div>
+        `;
+        renderDrill2Controls(controlsArea);
+      } else {
+        const formInfo = AUG_FORMS[q.formId];
+        const openNote = OPEN_STRINGS_NAME[formInfo.rootStringIdx].toUpperCase();
+        promptArea.innerHTML = `
+          <div class="py-2 text-center">
+            <div class="text-xs font-bold text-amber-400 mb-1">請用 AUG 倒推法找出指型與把位</div>
+            <div class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+              ${q.voicing.chordTitle} <span class="text-amber-400 text-xl sm:text-2xl">(${formInfo.name})</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1.5">提示：${formInfo.name} 的根音在 <strong class="text-slate-200">${formInfo.rootStringLabel}</strong>（空弦音 = ${openNote}）</div>
+          </div>
+        `;
+        renderDrill3Controls(controlsArea, q);
+      }
+
+      const card = document.getElementById('fq-card');
+      card.classList.remove('animate-pop');
+      void card.offsetWidth;
+      card.classList.add('animate-pop');
+    }
+
+    function setFormsFeedback(html, type = 'neutral') {
+      const el = document.getElementById('fq-feedback');
+      el.innerHTML = html;
+      el.className = 'min-h-[42px] flex items-center justify-center text-center text-xs sm:text-sm font-medium px-2 ' +
+        (type === 'success' ? 'text-teal-400' : type === 'error' ? 'text-rose-400' : 'text-slate-400');
+    }
+
+    // Drill 1 Controls: 5 Forms + 5 Qualities
+    function renderDrill1Controls(container) {
+      container.innerHTML = `
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 space-y-3">
+          <div>
+            <div class="text-[11px] font-bold text-slate-400 mb-1.5">1. 選擇 Form</div>
+            <div class="grid grid-cols-5 gap-1.5" id="d1-forms"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-400 mb-1.5">2. 選擇和弦性質</div>
+            <div class="grid grid-cols-5 gap-1.5" id="d1-quals"></div>
+          </div>
+        </div>
+      `;
+      const fWrap = container.querySelector('#d1-forms');
+      const qWrap = container.querySelector('#d1-quals');
+
+      FORM_ORDER.forEach(fId => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'press-btn py-2.5 rounded-xl border text-xs sm:text-sm font-extrabold ' +
+          (appState.fqSelForm === fId ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-700');
+        btn.textContent = `${fId}`;
+        btn.addEventListener('click', () => {
+          if (appState.fqTransitioning) return;
+          appState.fqSelForm = fId;
+          renderDrill1Controls(container);
+          if (appState.fqSelForm && appState.fqSelQual) evaluateFormsAnswer();
+        });
+        fWrap.appendChild(btn);
+      });
+
+      AUG_QUALITIES.forEach(q => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'press-btn py-2.5 rounded-xl border text-xs sm:text-sm font-extrabold ' +
+          (appState.fqSelQual === q.id ? 'bg-teal-500 text-slate-950 border-teal-400' : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-700');
+        btn.textContent = q.label;
+        btn.addEventListener('click', () => {
+          if (appState.fqTransitioning) return;
+          appState.fqSelQual = q.id;
+          renderDrill1Controls(container);
+          if (appState.fqSelForm && appState.fqSelQual) evaluateFormsAnswer();
+        });
+        qWrap.appendChild(btn);
+      });
+    }
+
+    // Drill 2 Controls: 12 Root Notes + 5 Qualities
+    function renderDrill2Controls(container) {
+      container.innerHTML = `
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 space-y-3">
+          <div>
+            <div class="text-[11px] font-bold text-slate-400 mb-1.5">1. 選擇根音 (Root)</div>
+            <div class="grid grid-cols-6 gap-1.5" id="d2-roots"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-400 mb-1.5">2. 選擇和弦性質</div>
+            <div class="grid grid-cols-5 gap-1.5" id="d2-quals"></div>
+          </div>
+        </div>
+      `;
+      const rWrap = container.querySelector('#d2-roots');
+      const qWrap = container.querySelector('#d2-quals');
+      const roots12 = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+      roots12.forEach(r => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'press-btn py-2 rounded-xl border text-xs sm:text-sm font-extrabold ' +
+          (appState.fqSelRoot === r ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-700');
+        btn.textContent = r;
+        btn.addEventListener('click', () => {
+          if (appState.fqTransitioning) return;
+          appState.fqSelRoot = r;
+          renderDrill2Controls(container);
+          if (appState.fqSelRoot && appState.fqSelQual) evaluateFormsAnswer();
+        });
+        rWrap.appendChild(btn);
+      });
+
+      AUG_QUALITIES.forEach(q => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'press-btn py-2.5 rounded-xl border text-xs sm:text-sm font-extrabold ' +
+          (appState.fqSelQual === q.id ? 'bg-teal-500 text-slate-950 border-teal-400' : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-700');
+        btn.textContent = q.label;
+        btn.addEventListener('click', () => {
+          if (appState.fqTransitioning) return;
+          appState.fqSelQual = q.id;
+          renderDrill2Controls(container);
+          if (appState.fqSelRoot && appState.fqSelQual) evaluateFormsAnswer();
+        });
+        qWrap.appendChild(btn);
+      });
+    }
+
+    // Drill 3 Controls: 4 Candidate SVG Diagrams + Fret 0-11 Selector
+    function renderDrill3Controls(container, q) {
+      container.innerHTML = `
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 space-y-3">
+          <div>
+            <div class="text-[11px] font-bold text-slate-400 mb-1.5">1. 選出正確的 ${AUG_FORMS[q.formId].name} 指型形狀</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="d3-cands"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-400 mb-1.5">2. 根音應落在 ${AUG_FORMS[q.formId].rootStringLabel} 第幾格？</div>
+            <div class="grid grid-cols-6 sm:grid-cols-12 gap-1.5" id="d3-frets"></div>
+          </div>
+        </div>
+      `;
+      const cWrap = container.querySelector('#d3-cands');
+      const fWrap = container.querySelector('#d3-frets');
+      const svgOpts = {
+        labelMode: appState.fqBlindMode ? 'none' : 'degree',
+        colorMode: !appState.fqBlindMode,
+        showFretNumber: false,
+        compact: true
+      };
+
+      q.candidates.forEach((cand, idx) => {
+        const selected = appState.fqSelCandIdx === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `press-btn p-2 rounded-xl border-2 transition-all ${
+          selected ? 'bg-slate-800 border-amber-400 ring-2 ring-amber-400/30' : 'bg-slate-950 hover:bg-slate-800/80 border-slate-800'
+        }`;
+        btn.innerHTML = renderChordSVG(cand.voicing, svgOpts);
+        btn.addEventListener('click', () => {
+          if (appState.fqTransitioning) return;
+          appState.fqSelCandIdx = idx;
+          renderDrill3Controls(container, q);
+          if (appState.fqSelCandIdx !== null && appState.fqSelFret !== null) evaluateFormsAnswer();
+        });
+        cWrap.appendChild(btn);
+      });
+
+      for (let f = 0; f <= 11; f++) {
+        const selected = appState.fqSelFret === f;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'press-btn py-2 rounded-lg border text-xs font-extrabold ' +
+          (selected ? 'bg-teal-500 text-slate-950 border-teal-400' : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-700');
+        btn.textContent = f === 0 ? '0(空)' : `${f}`;
+        btn.addEventListener('click', () => {
+          if (appState.fqTransitioning) return;
+          appState.fqSelFret = f;
+          renderDrill3Controls(container, q);
+          if (appState.fqSelCandIdx !== null && appState.fqSelFret !== null) evaluateFormsAnswer();
+        });
+        fWrap.appendChild(btn);
+      }
+    }
+
+    function evaluateFormsAnswer() {
+      const q = appState.fqQuestions[appState.fqIndex];
+      const formInfo = AUG_FORMS[q.formId];
+      const qualInfo = AUG_QUALITIES.find(x => x.id === q.qualityId);
+      let isCorrect = false;
+      let successMsg = '';
+      let errorMsg = '';
+
+      if (q.drillId === 1) {
+        isCorrect = (appState.fqSelForm === q.formId && appState.fqSelQual === q.qualityId);
+        successMsg = `✓ 正確！這是 ${formInfo.name} 的 ${qualInfo.label} (${qualInfo.zh})`;
+        errorMsg = `✕ 再看一次！提示：根音在 ${formInfo.rootStringLabel}，請重新選擇。`;
+      } else if (q.drillId === 2) {
+        const rootMatch = PITCH_CLASS[appState.fqSelRoot] === PITCH_CLASS[q.targetKey];
+        isCorrect = (rootMatch && appState.fqSelQual === q.qualityId);
+        successMsg = `✓ 正確！根音在 ${formInfo.rootStringLabel} 第 ${q.voicing.rootFret} 格 = ${q.targetKey}，形狀是 ${formInfo.name} ${qualInfo.label} → ${q.voicing.chordTitle}`;
+        errorMsg = `✕ 再算一次！先找 ${formInfo.rootStringLabel} 第 ${q.voicing.rootFret} 格是什麼音，再判斷形狀。`;
+      } else {
+        const candOk = q.candidates[appState.fqSelCandIdx]?.isCorrect === true;
+        const fretOk = appState.fqSelFret === q.correctRootFret;
+        isCorrect = (candOk && fretOk);
+        successMsg = `✓ 完美！${q.voicing.chordTitle} (${formInfo.name}) 根音落在 ${formInfo.rootStringLabel} 第 ${q.correctRootFret} 格！`;
+        errorMsg = !candOk && !fretOk
+          ? `✕ 指型形狀與根音格數都再確認一下喔！`
+          : (!candOk ? `✕ 格數對了（第 ${q.correctRootFret} 格），但指型形狀選錯囉！` : `✕ 指型對了，但 ${q.targetKey} 在 ${formInfo.rootStringLabel} 的格數再算一下！`);
+      }
+
+      if (isCorrect) {
+        appState.fqTransitioning = true;
+        if (!appState.fqHadMistake) {
+          appState.fqFirstTryCorrect++;
+          appState.fqStreak++;
+          document.getElementById('fq-streak').textContent = appState.fqStreak;
+        }
+        setFormsFeedback(successMsg, 'success');
+        strumGuitarVoicing(q.voicing.frets);
+        setTimeout(() => {
+          appState.fqIndex++;
+          appState.fqTransitioning = false;
+          if (appState.fqIndex < appState.fqQuestions.length) loadFormsQuestion();
+          else finishFormsDrill();
+        }, 1050);
+      } else {
+        if (!appState.fqHadMistake) {
+          appState.fqHadMistake = true;
+          appState.fqStreak = 0;
+          document.getElementById('fq-streak').textContent = '0';
+          appState.fqMissed.push(q);
+        }
+        setFormsFeedback(errorMsg, 'error');
+        const card = document.getElementById('fq-card');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+        appState.fqTransitioning = true;
+        setTimeout(() => {
+          appState.fqSelForm = null;
+          appState.fqSelQual = null;
+          appState.fqSelRoot = null;
+          appState.fqSelCandIdx = null;
+          appState.fqSelFret = null;
+          appState.fqTransitioning = false;
+          const controlsArea = document.getElementById('fq-controls-area');
+          if (q.drillId === 1) renderDrill1Controls(controlsArea);
+          else if (q.drillId === 2) renderDrill2Controls(controlsArea);
+          else renderDrill3Controls(controlsArea, q);
+        }, 450);
+      }
+    }
+
+    function startFormsTimer() {
+      stopFormsTimer();
+      appState.fqTimer = setInterval(() => {
+        const now = performance.now();
+        document.getElementById('fq-q-timer').textContent = `${((now - appState.fqQStart) / 1000).toFixed(1)}s`;
+        const total = (now - appState.fqRoundStart) / 1000;
+        document.getElementById('fq-total-timer').textContent = `${Math.floor(total / 60).toString().padStart(2, '0')}:${Math.floor(total % 60).toString().padStart(2, '0')}`;
+      }, 100);
+    }
+
+    function stopFormsTimer() {
+      if (appState.fqTimer) { clearInterval(appState.fqTimer); appState.fqTimer = null; }
+    }
+
+    function finishFormsDrill() {
+      stopFormsTimer();
+      const totalSec = (performance.now() - appState.fqRoundStart) / 1000;
+      const acc = Math.round((appState.fqFirstTryCorrect / appState.fqQuestions.length) * 100);
+      const titles = { 1: '練習 1：指型與性質速認', 2: '練習 2：看把位認和弦名', 3: '練習 3：點名找把位' };
+
+      document.getElementById('fq-sum-title').textContent = titles[appState.fqDrillId];
+      document.getElementById('fq-sum-total').textContent = `${totalSec.toFixed(1)}s`;
+      document.getElementById('fq-sum-avg').textContent = `${(totalSec / appState.fqQuestions.length).toFixed(1)}s`;
+      document.getElementById('fq-sum-acc').textContent = `${acc}%`;
+
+      const mSec = document.getElementById('fq-missed-section');
+      const mList = document.getElementById('fq-missed-list');
+      const btnRetry = document.getElementById('btn-fq-retry-missed');
+
+      if (appState.fqMissed.length > 0) {
+        mSec.classList.remove('hidden');
+        btnRetry.classList.remove('hidden');
+        mList.innerHTML = '';
+        appState.fqMissed.forEach(item => {
+          const fInfo = AUG_FORMS[item.formId];
+          const qInfo = AUG_QUALITIES.find(x => x.id === item.qualityId);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'chord-row-click bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 flex items-center gap-3 text-left';
+          card.innerHTML = `
+            <div class="w-24 shrink-0">${renderChordSVG(item.voicing, { labelMode: 'degree', colorMode: true, showFretNumber: true, compact: true })}</div>
+            <div class="space-y-1">
+              <div class="text-base font-black text-white">${item.voicing.chordTitle}</div>
+              <div class="text-xs font-bold text-amber-400">${fInfo.name} · ${qInfo.label} (${qInfo.zh})</div>
+              <div class="text-[11px] text-slate-400">根音：${fInfo.rootStringLabel} 第 ${item.voicing.rootFret} 格</div>
+            </div>
+          `;
+          card.addEventListener('click', () => strumGuitarVoicing(item.voicing.frets));
+          mList.appendChild(card);
+        });
+      } else {
+        mSec.classList.add('hidden');
+        btnRetry.classList.add('hidden');
+      }
+
+      showFormsView('summary');
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+
+    document.getElementById('btn-home-logo').addEventListener('click', () => switchMainTab('tones'));
+    mainTabTones.addEventListener('click', () => switchMainTab('tones'));
+    mainTabForms.addEventListener('click', () => switchMainTab('forms'));
+
+    // Module 1 Listeners
+    tabModeRef.addEventListener('click', () => showTonesView('reference'));
+    tabModeQuiz.addEventListener('click', () => showTonesView('quiz-menu'));
+    document.getElementById('btn-ref-start-top').addEventListener('click', () => startStage(appState.activeRefStageId));
+    document.getElementById('btn-ref-start-bottom').addEventListener('click', () => startStage(appState.activeRefStageId));
+    document.getElementById('btn-back-menu').addEventListener('click', () => showTonesView('quiz-menu'));
+    document.getElementById('btn-summary-ref').addEventListener('click', () => {
+      appState.activeRefStageId = appState.currentStageId || 1;
+      showTonesView('reference');
+    });
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      if (appState.isTransitioning) return;
+      const q = appState.questions[appState.currentIndex];
+      setFeedback(`💡 AUG 公式 <span class="font-mono text-white">${q.formula}</span> ｜ ${q.tip}`, 'warn');
+    });
+    document.getElementById('btn-play-chord').addEventListener('click', () => {
+      const q = appState.questions[appState.currentIndex];
+      if (q) playChordNotes(q.notes, true);
+    });
+    document.getElementById('btn-backspace').addEventListener('click', () => {
+      if (appState.isTransitioning || appState.userInput.length === 0) return;
+      appState.userInput.pop();
+      renderAnswerSlots();
+    });
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (appState.isTransitioning) return;
+      appState.userInput = [];
+      renderAnswerSlots();
+    });
+    document.getElementById('btn-retry-all').addEventListener('click', () => startStage(appState.currentStageId));
+    document.getElementById('btn-retry-missed').addEventListener('click', () => {
+      if (appState.missedItems.length > 0) startStage(appState.currentStageId, appState.missedItems);
+    });
+
+    // Module 2 Listeners
+    tabFormsRef.addEventListener('click', () => showFormsView('ref'));
+    tabFormsQuiz.addEventListener('click', () => showFormsView('quiz-menu'));
+    document.getElementById('btn-forms-goto-quiz').addEventListener('click', () => showFormsView('quiz-menu'));
+    document.getElementById('btn-forms-back-menu').addEventListener('click', () => showFormsView('quiz-menu'));
+    document.getElementById('btn-fq-to-ref').addEventListener('click', () => showFormsView('ref'));
+    document.getElementById('btn-fq-retry-all').addEventListener('click', () => startFormsDrill(appState.fqDrillId));
+    document.getElementById('btn-fq-retry-missed').addEventListener('click', () => {
+      if (appState.fqMissed.length > 0) startFormsDrill(appState.fqDrillId, appState.fqMissed);
+    });
+    document.getElementById('fq-play-btn').addEventListener('click', () => {
+      const q = appState.fqQuestions[appState.fqIndex];
+      if (q) strumGuitarVoicing(q.voicing.frets);
+    });
+
+    document.getElementById('btn-forms-label-deg').addEventListener('click', () => {
+      appState.formsLabelMode = 'degree';
+      document.getElementById('btn-forms-label-deg').className = 'px-2.5 py-1 rounded-md font-bold bg-slate-800 text-white transition-colors';
+      document.getElementById('btn-forms-label-note').className = 'px-2.5 py-1 rounded-md font-bold text-slate-400 hover:text-slate-200 transition-colors';
+      renderFormsReference();
+    });
+    document.getElementById('btn-forms-label-note').addEventListener('click', () => {
+      appState.formsLabelMode = 'note';
+      document.getElementById('btn-forms-label-note').className = 'px-2.5 py-1 rounded-md font-bold bg-slate-800 text-white transition-colors';
+      document.getElementById('btn-forms-label-deg').className = 'px-2.5 py-1 rounded-md font-bold text-slate-400 hover:text-slate-200 transition-colors';
+      renderFormsReference();
+    });
+    document.getElementById('btn-forms-color-toggle').addEventListener('click', () => {
+      appState.formsColorMode = !appState.formsColorMode;
+      const btn = document.getElementById('btn-forms-color-toggle');
+      btn.textContent = appState.formsColorMode ? '🎨 色碼：開' : '🎨 色碼：關';
+      btn.className = appState.formsColorMode
+        ? 'px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-950 hover:bg-slate-800 text-xs font-bold text-amber-400 transition-colors'
+        : 'px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-950 hover:bg-slate-800 text-xs font-bold text-slate-400 transition-colors';
+      renderFormsReference();
+    });
+    document.getElementById('btn-forms-blind-toggle').addEventListener('click', () => {
+      appState.fqBlindMode = !appState.fqBlindMode;
+      renderFormsQuizMenuControls();
+    });
+    document.querySelectorAll('.start-drill-btn').forEach(btn => {
+      btn.addEventListener('click', e => startFormsDrill(parseInt(e.currentTarget.dataset.startDrill, 10)));
+    });
+
+    // Global Toggles
+    btnSpellingMode.addEventListener('click', () => {
+      appState.strictSpelling = !appState.strictSpelling;
+      document.getElementById('spelling-dot').className = `w-2 h-2 rounded-full ${appState.strictSpelling ? 'bg-teal-400' : 'bg-amber-400'}`;
+      document.getElementById('spelling-label').textContent = appState.strictSpelling ? '嚴格拼法' : '寬鬆音高';
+    });
+    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+    });
+
+    // Keyboard shortcuts for Module 1
+    window.addEventListener('keydown', e => {
+      if (appState.mainTab !== 'tones' || viewPractice.classList.contains('hidden') || appState.isTransitioning) return;
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (appState.userInput.length > 0) { appState.userInput.pop(); renderAnswerSlots(); }
+      } else if (e.key === 'Escape') {
+        appState.userInput = []; renderAnswerSlots();
+      }
+    });
+
+    // Boot
+    buildNoteGrid();
+    switchMainTab('tones');
+  </script>
+</body>
+</html>
